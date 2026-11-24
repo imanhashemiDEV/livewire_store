@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Auth\ResetPasswordByMobileController;
-use Cknow\Money\Money;
 use Illuminate\Support\Facades\Route;
 
 
@@ -28,5 +27,8 @@ Route::post('/update_password', [ResetPasswordByMobileController::class, 'update
 Route::middleware('seller')->group(function (){
     Route::livewire('/seller_panel', 'seller::panel.index')->name('seller.panel');
     Route::livewire('/seller_products', 'seller::products.index')->name('seller.products');
-    Route::livewire('/seller_product/{product}', 'seller::products.edit')->name('seller.product.edit');
+    Route::livewire('/edit_seller_product/{product}', 'seller::products.edit')->name('seller.product.edit');
+    Route::livewire('/seller_create_product/{product}', 'seller::products.create')->name('seller.product.create');
+    Route::livewire('/seller_create_new_product', 'seller::products.create-product')->name('seller.product.create-product');
+    Route::livewire('/seller_product_list', 'seller::products.products-list')->name('seller.product.products-list');
 });
