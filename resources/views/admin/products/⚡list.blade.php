@@ -32,6 +32,24 @@ class extends Component {
             ->paginate(10);
     }
 
+    public function changeProductStatus($id)
+    {
+        $product =  Product::query()->find($id);
+        if($product->status == \App\Enums\ProductStatus::Active->value){
+            $product->update([
+                'status'=>\App\Enums\ProductStatus::Rejected->value
+            ]);
+        }elseif($product->status == \App\Enums\ProductStatus::Rejected->value){
+            $product->update([
+                'status'=>\App\Enums\ProductStatus::Waiting->value
+            ]);
+        }elseif($product->status == \App\Enums\ProductStatus::Waiting->value){
+            $product->update([
+                'status'=>\App\Enums\ProductStatus::Active->value
+            ]);
+        }
+    }
+
     #[Computed]
     public function products()
     {
@@ -190,6 +208,10 @@ class extends Component {
                                         </td>
                                         <td data-tw-merge=""
                                             class="px-5 border-b dark:border-darkmode-300 w-20 border-t border-slate-200/60 bg-slate-50 py-4 text-center font-medium text-slate-500">
+                                            وضعیت
+                                        </td>
+                                        <td data-tw-merge=""
+                                            class="px-5 border-b dark:border-darkmode-300 w-20 border-t border-slate-200/60 bg-slate-50 py-4 text-center font-medium text-slate-500">
                                             عملیات
                                         </td>
                                     </tr>
@@ -260,6 +282,18 @@ class extends Component {
                                                 class="px-5 border-b dark:border-darkmode-300 border-dashed py-4 dark:bg-darkmode-600">
                                                 <div class="whitespace-nowrap">
                                                     <a href="{{route('admin.products.variants.list', $product->id)}}" class="transition duration-200 border shadow-sm items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus-visible:outline-none dark:focus:ring-slate-700 dark:focus:ring-opacity-50 [&amp;:hover:not(:disabled)]:bg-opacity-90 [&amp;:hover:not(:disabled)]:border-opacity-90 [&amp;:not(button)]:text-center disabled:opacity-70 disabled:cursor-not-allowed border-success text-success dark:border-success [&amp;:hover:not(:disabled)]:bg-success/10 inline-block w-24">تنوع قیمت</a>
+                                                </div>
+                                            </td>
+                                            <td data-tw-merge=""
+                                                class="px-5 border-b dark:border-darkmode-300 border-dashed py-4 dark:bg-darkmode-600">
+                                                <div class="whitespace-nowrap">
+                                                    @if($product->status == \App\Enums\ProductStatus::Active->value)
+                                                        <p class="cursor-pointer text-success" wire:click="changeProductStatus({{$product->id}})">فعال </p>
+                                                    @elseif($product->status == \App\Enums\ProductStatus::Rejected->value)
+                                                        <p class="cursor-pointer text-success" wire:click="changeProductStatus({{$product->id}})">رد شده </p>
+                                                    @elseif($product->status == \App\Enums\ProductStatus::Waiting->value)
+                                                        <p class="cursor-pointer text-success" wire:click="changeProductStatus({{$product->id}})">در حال بررسی </p>
+                                                    @endif
                                                 </div>
                                             </td>
                                             <td data-tw-merge=""

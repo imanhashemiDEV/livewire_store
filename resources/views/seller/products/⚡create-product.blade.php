@@ -38,7 +38,7 @@ class extends Component {
         ]);
 
         session()->flash('success', 'محصول با موفقیت ایجاد شد');
-        $this->redirectRoute('admin.products.list');
+        $this->redirectRoute('seller.product.products-list');
     }
 
     #[On('set-category')]

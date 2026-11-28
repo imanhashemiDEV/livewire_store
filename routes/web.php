@@ -31,4 +31,5 @@ Route::middleware('seller')->group(function (){
     Route::livewire('/seller_create_product/{product}', 'seller::products.create')->name('seller.product.create');
     Route::livewire('/seller_create_new_product', 'seller::products.create-product')->name('seller.product.create-product');
     Route::livewire('/seller_product_list', 'seller::products.products-list')->name('seller.product.products-list');
+    Route::livewire('/seller_gallery/{product}', 'seller::products.gallery')->name('seller.products.gallery');
 });

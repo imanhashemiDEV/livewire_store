@@ -178,7 +178,7 @@ class extends Component {
                                         </td>
                                         <td data-tw-merge=""
                                             class="px-5 border-b dark:border-darkmode-300 w-20 border-t border-slate-200/60 bg-slate-50 py-4 text-center font-medium text-slate-500">
-                                            عملیات
+                                            وضعیت
                                         </td>
                                     </tr>
                                     </thead>
@@ -228,7 +228,7 @@ class extends Component {
                                             </td>
                                             <td data-tw-merge=""
                                                 class="px-5 border-b dark:border-darkmode-300 border-dashed py-4 dark:bg-darkmode-600">
-                                                <a href="{{route('admin.products.gallery', $product->id)}}" class="whitespace-nowrap font-medium">
+                                                <a href="{{route('seller.products.gallery', $product->id)}}" class="whitespace-nowrap font-medium">
                                                     <i data-tw-merge="" data-lucide="scan-eye" class="stroke-[1] w-5 h-5 side-menu__link__icon"></i>
                                                 </a>
                                             </td>
@@ -238,6 +238,7 @@ class extends Component {
                                                     {{\Hekmatinasser\Verta\Facades\Verta::instance($product->created_at)->formatJalaliDate()}}
                                                 </div>
                                             </td>
+                                            @if($product->status == \App\Enums\ProductStatus::Active->value)
                                             <td data-tw-merge=""
                                                 class="px-5 border-b dark:border-darkmode-300 border-dashed py-4 dark:bg-darkmode-600">
                                                 <div class="whitespace-nowrap">
@@ -250,11 +251,31 @@ class extends Component {
                                                     <a href="{{route('seller.product.create', $product->id)}}" class="transition duration-200 border shadow-sm items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus-visible:outline-none dark:focus:ring-slate-700 dark:focus:ring-opacity-50 [&amp;:hover:not(:disabled)]:bg-opacity-90 [&amp;:hover:not(:disabled)]:border-opacity-90 [&amp;:not(button)]:text-center disabled:opacity-70 disabled:cursor-not-allowed border-success text-success dark:border-success [&amp;:hover:not(:disabled)]:bg-success/10 inline-block w-24">تنوع قیمت</a>
                                                 </div>
                                             </td>
+                                            @else
+                                                <td data-tw-merge=""
+                                                    class="px-5 border-b dark:border-darkmode-300 border-dashed py-4 dark:bg-warning">
+                                                    <div class="whitespace-nowrap">
+                                                        <a class="transition duration-200 border shadow-sm items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus-visible:outline-none dark:focus:ring-slate-700 dark:focus:ring-opacity-50 [&amp;:hover:not(:disabled)]:bg-opacity-90 [&amp;:hover:not(:disabled)]:border-opacity-90 [&amp;:not(button)]:text-center disabled:opacity-70 disabled:cursor-not-allowed border-warning text-black dark:border-warning [&amp;:hover:not(:disabled)]:bg-warning/10 inline-block w-24">ویژگی محصول</a>
+                                                    </div>
+                                                </td>
+                                                <td data-tw-merge=""
+                                                    class="px-5 border-b dark:border-darkmode-300 border-dashed py-4 dark:bg-warning">
+                                                    <div class="whitespace-nowrap">
+                                                        <a class="transition duration-200 border shadow-sm items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus-visible:outline-none dark:focus:ring-slate-700 dark:focus:ring-opacity-50 [&amp;:hover:not(:disabled)]:bg-opacity-90 [&amp;:hover:not(:disabled)]:border-opacity-90 [&amp;:not(button)]:text-center disabled:opacity-70 disabled:cursor-not-allowed border-warning text-black dark:border-warning [&amp;:hover:not(:disabled)]:bg-warning/10 inline-block w-24">تنوع قیمت</a>
+                                                    </div>
+                                                </td>
+                                            @endif
                                             <td data-tw-merge=""
-                                                class="flex gap-x-2 px-5 border-b dark:border-darkmode-300 border-dashed py-4 dark:bg-darkmode-600">
-                                                <a href="{{route('admin.products.edit',$product->id)}}">
-                                                    <x-fas-edit class="text-info h-6 w-6 cursor-pointer"/>
-                                                </a>
+                                                class="px-5 border-b dark:border-darkmode-300 border-dashed py-4 dark:bg-darkmode-600">
+                                                <div class="whitespace-nowrap">
+                                                   @if($product->status == \App\Enums\ProductStatus::Active->value)
+                                                       فعال
+                                                   @elseif($product->status == \App\Enums\ProductStatus::Rejected->value)
+                                                        رد شده
+                                                   @elseif($product->status == \App\Enums\ProductStatus::Waiting->value)
+                                                       در حال بررسی
+                                                   @endif
+                                                </div>
                                             </td>
                                         </tr>
                                     @endforeach
