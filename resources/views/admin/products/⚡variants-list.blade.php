@@ -199,7 +199,7 @@ class extends Component {
                                             <td data-tw-merge=""
                                                 class="px-5 border-b dark:border-darkmode-300 border-dashed py-4 dark:bg-darkmode-600">
                                                 <a class="whitespace-nowrap font-medium">
-                                                    {{$product_variant->guarranty->title}}
+                                                    {{$product_variant->guaranty->title}}
                                                 </a>
                                             </td>
                                             <td data-tw-merge=""

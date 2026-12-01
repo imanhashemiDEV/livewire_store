@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ProductStatus;
 use App\Models\Product;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -14,9 +15,9 @@ class extends Component {
 
     use WithPagination;
 
-    public $search;
+    public String $search;
 
-    public function mount()
+    public function mount(): void
     {
         if (session()->has('success')) {
             LivewireAlert::text(session('success'))
@@ -25,14 +26,14 @@ class extends Component {
         }
     }
 
-    public function searchProduct()
+    public function searchProduct(): void
     {
         $this->products = Product::query()
             ->where('title', 'like', '%' . $this->search . '%')
             ->paginate(10);
     }
 
-    public function changeProductStatus($id)
+    public function changeProductStatus($id): void
     {
         $product =  Product::query()->find($id);
         if($product->status == \App\Enums\ProductStatus::Active->value){
@@ -53,7 +54,16 @@ class extends Component {
     #[Computed]
     public function products()
     {
-        return Product::query()->take(20)->paginate(10);
+        $statusOrder = "CASE status"
+            . " WHEN '" . ProductStatus::Waiting->value . "' THEN 1"
+            . " WHEN '" . ProductStatus::Active->value . "' THEN 2"
+            . " WHEN '" . ProductStatus::Rejected->value . "' THEN 3"
+            . " ELSE 4 END";
+
+        return Product::query()
+            ->orderByRaw($statusOrder)
+            ->orderByDesc('created_at')
+            ->paginate(10);
     }
 
     #[On('destroy-product')]
@@ -290,9 +300,9 @@ class extends Component {
                                                     @if($product->status == \App\Enums\ProductStatus::Active->value)
                                                         <p class="cursor-pointer text-success" wire:click="changeProductStatus({{$product->id}})">فعال </p>
                                                     @elseif($product->status == \App\Enums\ProductStatus::Rejected->value)
-                                                        <p class="cursor-pointer text-success" wire:click="changeProductStatus({{$product->id}})">رد شده </p>
+                                                        <p class="cursor-pointer text-danger" wire:click="changeProductStatus({{$product->id}})">رد شده </p>
                                                     @elseif($product->status == \App\Enums\ProductStatus::Waiting->value)
-                                                        <p class="cursor-pointer text-success" wire:click="changeProductStatus({{$product->id}})">در حال بررسی </p>
+                                                        <p class="cursor-pointer text-warning" wire:click="changeProductStatus({{$product->id}})">در حال بررسی </p>
                                                     @endif
                                                 </div>
                                             </td>

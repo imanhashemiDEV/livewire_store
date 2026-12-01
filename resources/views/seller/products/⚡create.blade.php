@@ -14,7 +14,7 @@ use Livewire\Component;
 use Illuminate\Support\Facades\Hash;
 use Livewire\WithFileUploads;
 
-new  #[Layout('admin::layouts.master', ['breadcrumb' => 'ایجاد تنوع قیمت']), Title('ایجاد تنوع قیمت')]
+new  #[Layout('seller::layouts.master', ['breadcrumb' => 'ایجاد تنوع قیمت']), Title('ایجاد تنوع قیمت')]
 class extends Component {
 
     use WithFileUploads;
@@ -47,7 +47,7 @@ class extends Component {
         ]);
 
         session()->flash('success', 'تنوع قیمت محصول با موفقیت ایجاد شد');
-        $this->redirectRoute('admin.products.variants.list', ['product' => $this->product->id]);
+        $this->redirectRoute('seller.products');
     }
 
     #[On('set-color')]

@@ -12,7 +12,7 @@ use Livewire\Component;
 use Illuminate\Support\Facades\Hash;
 use Livewire\WithFileUploads;
 
-new  #[Layout('admin::layouts.master', ['breadcrumb' => 'ایجاد محصول']), Title('ایجاد محصول')]
+new  #[Layout('seller::layouts.master', ['breadcrumb' => 'ایجاد محصول']), Title('ایجاد محصول')]
 class extends Component {
 
     use WithFileUploads;

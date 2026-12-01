@@ -8,7 +8,9 @@ use Livewire\Component;
 use Illuminate\Support\Facades\Hash;
 use Livewire\WithFileUploads;
 use App\Models\Product;
-new  #[Layout('seller::layouts.master',['breadcrumb'=>'ایجاد گالری']), Title('ایجاد گالری')]
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
+
+new  #[Layout('seller::layouts.master', ['breadcrumb' => 'ایجاد گالری']), Title('ایجاد گالری')]
 class extends Component {
 
     use WithFileUploads;
@@ -18,15 +20,15 @@ class extends Component {
     #[Validate('required|image|mimes:jpg,png')]
     public $image;
 
-    public function saveImage()
+    public function saveImage(): void
     {
         $this->product->addMedia($this->image)->toMediaCollection('products');
         $this->reset('image');
     }
 
-    public function deleteImage($id)
+    public function deleteImage($id): void
     {
-        $media = \Spatie\MediaLibrary\MediaCollections\Models\Media::query()->find($id);
+        $media = Media::query()->find($id);
         $media->delete();
     }
 
@@ -43,17 +45,26 @@ class extends Component {
                     <div class="mt-7">
                         <div class="flex flex-col p-5 box box--stacked">
                             <div class="rounded-[0.6rem] border border-slate-200/80 p-5 dark:border-darkmode-400">
-                                <div class="flex items-center border-b border-slate-200/80 pb-5 text-[0.94rem] font-medium dark:border-darkmode-400">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="chevron-down" class="lucide lucide-chevron-down w-5 h-5 rtl:ml-2 ltr:mr-2 stroke-[1.3]"><path d="m6 9 6 6 6-6"></path></svg>
+                                <div
+                                    class="flex items-center border-b border-slate-200/80 pb-5 text-[0.94rem] font-medium dark:border-darkmode-400">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                         stroke-linejoin="round" data-lucide="chevron-down"
+                                         class="lucide lucide-chevron-down w-5 h-5 rtl:ml-2 ltr:mr-2 stroke-[1.3]">
+                                        <path d="m6 9 6 6 6-6"></path>
+                                    </svg>
                                     بارگذاری محصول
                                 </div>
                                 <div class="mt-5">
-                                    <div class="flex-col block pt-5 mt-5 first:mt-0 first:pt-0 sm:flex xl:flex-row xl:items-center">
-                                        <div class="inline-block mb-2 sm:mb-0 rtl:sm:ml-5 ltr:sm:mr-5 rtl:sm:text-left ltr:sm:text-right rtl:xl:ml-14 ltr:xl:mr-14 xl:w-60">
+                                    <div
+                                        class="flex-col block pt-5 mt-5 first:mt-0 first:pt-0 sm:flex xl:flex-row xl:items-center">
+                                        <div
+                                            class="inline-block mb-2 sm:mb-0 rtl:sm:ml-5 ltr:sm:mr-5 rtl:sm:text-left ltr:sm:text-right rtl:xl:ml-14 ltr:xl:mr-14 xl:w-60">
                                             <div class="rtl:text-right ltr:text-left">
                                                 <div class="flex items-center">
                                                     <div class="font-medium">تصاویر محصول</div>
-                                                    <div class="rtl:mr-2.5 ltr:ml-2.5 rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-xs text-slate-500 dark:bg-darkmode-300 dark:text-slate-400">
+                                                    <div
+                                                        class="rtl:mr-2.5 ltr:ml-2.5 rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-xs text-slate-500 dark:bg-darkmode-300 dark:text-slate-400">
                                                         ضروری
                                                     </div>
                                                 </div>
@@ -69,11 +80,23 @@ class extends Component {
                                             <div class="border border-dashed rounded-md border-slate-300/80">
                                                 <div class="grid grid-cols-9 gap-5 px-5 pt-5 sm:grid-cols-10">
                                                     @foreach($this->product->getMedia('products') as $media)
-                                                        <div class="relative h-24 col-span-3 cursor-pointer image-fit zoom-in md:col-span-2">
-                                                            <img class="rounded-lg" src="{{$media->getUrl('thumb')}}" alt="">
-                                                            <span wire:click="deleteImage({{$media->id}})" data-placement="top" class="tooltip cursor-pointer absolute top-0 rtl:left-0 ltr:right-0 w-5 h-5 -mt-2 rtl:-ml-2 ltr:-mr-2 bg-white rounded-full">
-                                                                <span class="flex items-center justify-center w-full h-full text-white border rounded-full border-danger/50 bg-danger/80">
-                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x h-4 w-4 stroke-[1.3]"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                                                        <div
+                                                            class="relative h-24 col-span-3 cursor-pointer image-fit zoom-in md:col-span-2">
+                                                            <img class="rounded-lg" src="{{$media->getUrl('thumb')}}"
+                                                                 alt="">
+                                                            <span wire:click="deleteImage({{$media->id}})"
+                                                                  data-placement="top"
+                                                                  class="tooltip cursor-pointer absolute top-0 rtl:left-0 ltr:right-0 w-5 h-5 -mt-2 rtl:-ml-2 ltr:-mr-2 bg-white rounded-full">
+                                                                <span
+                                                                    class="flex items-center justify-center w-full h-full text-white border rounded-full border-danger/50 bg-danger/80">
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                                                         height="24" viewBox="0 0 24 24" fill="none"
+                                                                         stroke="currentColor" stroke-width="2"
+                                                                         stroke-linecap="round" stroke-linejoin="round"
+                                                                         data-lucide="x"
+                                                                         class="lucide lucide-x h-4 w-4 stroke-[1.3]"><path
+                                                                            d="M18 6 6 18"></path><path
+                                                                            d="m6 6 12 12"></path></svg>
                                                                  </span>
                                                             </span>
                                                         </div>
@@ -90,7 +113,8 @@ class extends Component {
                                                             <div class="flex items-center">
                                                                 <div class="font-medium">عکس</div>
                                                             </div>
-                                                            <div class="mt-1.5 text-xs leading-relaxed text-slate-500/80 xl:mt-3">
+                                                            <div
+                                                                class="mt-1.5 text-xs leading-relaxed text-slate-500/80 xl:mt-3">
                                                                 .عکس خود را اضافه کنید
                                                             </div>
                                                         </div>

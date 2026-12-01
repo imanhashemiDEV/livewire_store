@@ -9,7 +9,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 
-new #[Layout('admin::layouts.master', ['breadcrumb' => 'لیست محصولات اصلی']), Title('لیست محصولات اصلی')]
+new #[Layout('seller::layouts.master', ['breadcrumb' => 'لیست محصولات اصلی']), Title('لیست محصولات اصلی')]
 class extends Component {
 
     use WithPagination;
