@@ -32,7 +32,7 @@
                 </a>
             </li>
             <li>
-                <a href="{{route('admin.orders.index')}}" class="side-menu__link @if(\Illuminate\Support\Facades\Route::is('admin.orders.index')) side-menu__link--active  @endif">
+                <a href="{{route('seller.orders.list')}}" class="side-menu__link @if(\Illuminate\Support\Facades\Route::is('seller.orders.list')) side-menu__link--active  @endif">
                     <i data-tw-merge="" data-lucide="shopping-basket" class="stroke-[1] w-5 h-5 side-menu__link__icon"></i>
                     <div class="side-menu__link__title">سفارشات</div>
                 </a>

@@ -32,7 +32,7 @@ class extends Component {
     {
         $this->orders = OrderDetail::query()
             ->whereHas('product', function ($q) {
-                $q->where('title', 'like', '%' . $this->search . '%')
+                $q->where('title', 'like', '%' . $this->search . '%');
             })
             ->paginate(10);
     }
@@ -183,31 +183,31 @@ class extends Component {
                                         </td>
                                         <td data-tw-merge=""
                                             class="px-5 border-b dark:border-darkmode-300 border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500">
+                                              قیمت با تخفیف
+                                        </td>
+                                        <td data-tw-merge=""
+                                            class="px-5 border-b dark:border-darkmode-300 border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500">
                                             تخفیف
                                         </td>
                                         <td data-tw-merge=""
                                             class="px-5 border-b dark:border-darkmode-300 border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500">
-                                            --
+                                            تعداد
+                                        </td>
+                                        <td data-tw-merge=""
+                                            class="px-5 border-b dark:border-darkmode-300 border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500">
+                                            رنگ
+                                        </td>
+                                        <td data-tw-merge=""
+                                            class="px-5 border-b dark:border-darkmode-300 border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500">
+                                            گارانتی
                                         </td>
                                         <td data-tw-merge=""
                                             class="px-5 border-b dark:border-darkmode-300 border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500">
                                             تاریخ ثبت
                                         </td>
                                         <td data-tw-merge=""
-                                            class="px-5 border-b dark:border-darkmode-300 border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500">
-                                            ---
-                                        </td>
-                                        <td data-tw-merge=""
-                                            class="px-5 border-b dark:border-darkmode-300 border-t border-slate-200/60 bg-slate-50 py-4 font-medium text-slate-500">
-                                            ---
-                                        </td>
-                                        <td data-tw-merge=""
                                             class="px-5 border-b dark:border-darkmode-300 w-20 border-t border-slate-200/60 bg-slate-50 py-4 text-center font-medium text-slate-500">
                                             وضعیت
-                                        </td>
-                                        <td data-tw-merge=""
-                                            class="px-5 border-b dark:border-darkmode-300 w-20 border-t border-slate-200/60 bg-slate-50 py-4 text-center font-medium text-slate-500">
-                                            عملیات
                                         </td>
                                     </tr>
                                     </thead>
@@ -223,16 +223,16 @@ class extends Component {
                                                 class="px-5 border-b dark:border-darkmode-300 w-80 border-dashed py-4 dark:bg-darkmode-600">
                                                 <div class="flex items-center">
                                                     <div class="image-fit zoom-in h-9 w-9">
-                                                        {{--                                                        <img data-placement="top" title="{{$order->name}}"--}}
-                                                        {{--                                                             src="{{ $order->image ? url('images/orders/'. $order->image) : url('panel/images/orders/profile.jpg')}}"--}}
-                                                        {{--                                                             class="tooltip cursor-pointer rounded-full shadow-[0px_0px_0px_2px_#fff,_1px_1px_5px_rgba(0,0,0,0.32)] dark:shadow-[0px_0px_0px_2px_#3f4865,_1px_1px_5px_rgba(0,0,0,0.32)]">--}}
+                                                                  <img data-placement="top" title="{{$order->product->title}}"
+                                                                    src="{{ $order->product->image ? url('images/products/'. $order->product->image) : url('panel/images/products/profile.jpg')}}"
+                                                                     class="tooltip cursor-pointer rounded-full shadow-[0px_0px_0px_2px_#fff,_1px_1px_5px_rgba(0,0,0,0.32)] dark:shadow-[0px_0px_0px_2px_#3f4865,_1px_1px_5px_rgba(0,0,0,0.32)]">
                                                     </div>
                                                     <div class="rtl:mr-3.5 ltr:ml-3.5">
                                                         <a class="whitespace-nowrap font-medium" href="">
-                                                            {{$order->title}}
+                                                            {{$order->product->title}}
                                                         </a>
                                                         <div class="mt-0.5 whitespace-nowrap text-xs text-slate-500">
-                                                            {{$order->e_title}}
+                                                            {{$order->product->e_title}}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -240,7 +240,7 @@ class extends Component {
                                             <td data-tw-merge=""
                                                 class="px-5 border-b dark:border-darkmode-300 border-dashed py-4 dark:bg-darkmode-600">
                                                 <a class="whitespace-nowrap font-medium">
-                                                    {{$order->category->title}}
+                                                    {{$order->product->category->title}}
                                                 </a>
                                             </td>
                                             <td data-tw-merge=""
@@ -252,15 +252,31 @@ class extends Component {
                                             <td data-tw-merge=""
                                                 class="px-5 border-b dark:border-darkmode-300 border-dashed py-4 dark:bg-darkmode-600">
                                                 <a class="whitespace-nowrap font-medium">
+                                                    {{$order->discount_price}} تومان
+                                                </a>
+                                            </td>
+                                            <td data-tw-merge=""
+                                                class="px-5 border-b dark:border-darkmode-300 border-dashed py-4 dark:bg-darkmode-600">
+                                                <a class="whitespace-nowrap font-medium">
                                                     {{$order->discount}} درصد
                                                 </a>
                                             </td>
                                             <td data-tw-merge=""
                                                 class="px-5 border-b dark:border-darkmode-300 border-dashed py-4 dark:bg-darkmode-600">
-                                                <a href="{{route('admin.orders.gallery', $order->id)}}"
-                                                   class="whitespace-nowrap font-medium">
-                                                    <i data-tw-merge="" data-lucide="scan-eye"
-                                                       class="stroke-[1] w-5 h-5 side-menu__link__icon"></i>
+                                                <a class="whitespace-nowrap font-medium">
+                                                    {{$order->count}}
+                                                </a>
+                                            </td>
+                                            <td data-tw-merge=""
+                                                class="px-5 border-b dark:border-darkmode-300 border-dashed py-4 dark:bg-darkmode-600">
+                                                <a class="whitespace-nowrap font-medium">
+                                                    {{$order->color->title}}
+                                                </a>
+                                            </td>
+                                            <td data-tw-merge=""
+                                                class="px-5 border-b dark:border-darkmode-300 border-dashed py-4 dark:bg-darkmode-600">
+                                                <a class="whitespace-nowrap font-medium">
+                                                    {{$order->guaranty->title}}
                                                 </a>
                                             </td>
                                             <td data-tw-merge=""
@@ -272,45 +288,19 @@ class extends Component {
                                             <td data-tw-merge=""
                                                 class="px-5 border-b dark:border-darkmode-300 border-dashed py-4 dark:bg-darkmode-600">
                                                 <div class="whitespace-nowrap">
-                                                    <a href="{{route('admin.orders.attributes', $order->id)}}"
-                                                       class="transition duration-200 border shadow-sm items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus-visible:outline-none dark:focus:ring-slate-700 dark:focus:ring-opacity-50 [&amp;:hover:not(:disabled)]:bg-opacity-90 [&amp;:hover:not(:disabled)]:border-opacity-90 [&amp;:not(button)]:text-center disabled:opacity-70 disabled:cursor-not-allowed border-success text-success dark:border-success [&amp;:hover:not(:disabled)]:bg-success/10 inline-block w-24">ویژگی
-                                                        محصول</a>
-                                                </div>
-                                            </td>
-                                            <td data-tw-merge=""
-                                                class="px-5 border-b dark:border-darkmode-300 border-dashed py-4 dark:bg-darkmode-600">
-                                                <div class="whitespace-nowrap">
-                                                    <a href="{{route('admin.orders.variants.list', $order->id)}}"
-                                                       class="transition duration-200 border shadow-sm items-center justify-center py-2 px-3 rounded-md font-medium cursor-pointer focus:ring-4 focus:ring-primary focus:ring-opacity-20 focus-visible:outline-none dark:focus:ring-slate-700 dark:focus:ring-opacity-50 [&amp;:hover:not(:disabled)]:bg-opacity-90 [&amp;:hover:not(:disabled)]:border-opacity-90 [&amp;:not(button)]:text-center disabled:opacity-70 disabled:cursor-not-allowed border-success text-success dark:border-success [&amp;:hover:not(:disabled)]:bg-success/10 inline-block w-24">تنوع
-                                                        قیمت</a>
-                                                </div>
-                                            </td>
-                                            <td data-tw-merge=""
-                                                class="px-5 border-b dark:border-darkmode-300 border-dashed py-4 dark:bg-darkmode-600">
-                                                <div class="whitespace-nowrap">
-                                                    @if($order->status == \App\Enums\ProductStatus::Active->value)
+                                                    @if($order->status == \App\Enums\OrderDetailsStatus::PENDING->value)
                                                         <p class="cursor-pointer text-success"
-                                                           wire:click="changeProductStatus({{$order->id}})">فعال </p>
-                                                    @elseif($order->status == \App\Enums\ProductStatus::Rejected->value)
+                                                           wire:click="changeOrderStatus({{$order->id}})"> درخواست داده شده </p>
+                                                    @elseif($order->status == \App\Enums\OrderDetailsStatus::SEND_BY_SELLER->value)
                                                         <p class="cursor-pointer text-danger"
-                                                           wire:click="changeProductStatus({{$order->id}})">رد
-                                                            شده </p>
-                                                    @elseif($order->status == \App\Enums\ProductStatus::Waiting->value)
+                                                           wire:click="changeOrderStatus({{$order->id}})">ارسال شده</p>
+                                                    @elseif($order->status == \App\Enums\OrderDetailsStatus::REJECTED->value)
                                                         <p class="cursor-pointer text-warning"
-                                                           wire:click="changeProductStatus({{$order->id}})">در حال
-                                                            بررسی </p>
+                                                           wire:click="changeOrderStatus({{$order->id}})">رد شده</p>
                                                     @endif
                                                 </div>
                                             </td>
-                                            <td data-tw-merge=""
-                                                class="flex gap-x-2 px-5 border-b dark:border-darkmode-300 border-dashed py-4 dark:bg-darkmode-600">
-                                                <a href="{{route('admin.orders.edit',$order->id)}}">
-                                                    <x-fas-edit class="text-info h-6 w-6 cursor-pointer"/>
-                                                </a>
-                                                <x-fas-trash
-                                                    wire:click="$dispatch('delete-order',{ order_id: {{$order->id}} } )"
-                                                    class="text-danger h-6 w-6 cursor-pointer m-4"/>
-                                            </td>
+
                                         </tr>
                                     @endforeach
                                     </tbody>
@@ -327,28 +317,3 @@ class extends Component {
         </div>
     </div>
 </div>
-
-<script>
-
-    Livewire.on('delete-order', (event) => {
-
-        Swal.fire({
-            title: "آیا از حذف مطمئن هستید؟",
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonColor: "#3085d6",
-            cancelButtonColor: "#d33",
-            confirmButtonText: "بله",
-            cancelButtonText: "خیر",
-        }).then((result) => {
-            if (result.isConfirmed) {
-                Livewire.dispatch('destroy-product', {product_id: event.product_id})
-                Swal.fire({
-                    text: "حذف با موفقیت انجام شد",
-                    icon: "success"
-                });
-            }
-        });
-
-    })
-</script>
