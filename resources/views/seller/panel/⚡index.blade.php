@@ -6,7 +6,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Layout('seller::layouts.master', ['breadcrumb' => '']), Title('صفحه اصلی')]
+new #[Layout('seller::layouts.master', ['breadcrumb' => '']), Title('پنل مدیریت فروشنده')]
 class extends Component {
 
 

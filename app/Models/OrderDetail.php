@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable('seller_id','order_id','price','discount','discount_price',
+#[Fillable('seller_id','order_id','price','discount','discount_price','status',
     'count','product_id','color_id','guaranty_id','product_variant_id')]
 class OrderDetail extends Model
 {

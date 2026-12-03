@@ -7,7 +7,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Layout('admin::layouts.master', ['breadcrumb' => '']), Title('صفحه اصلی')]
+new #[Layout('admin::layouts.master', ['breadcrumb' => '']), Title('پنل مدیریت مدیر')]
 class extends Component {
 
 
