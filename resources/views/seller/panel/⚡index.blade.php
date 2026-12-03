@@ -304,7 +304,7 @@ class extends Component {
                                         <i data-tw-merge="" data-lucide="external-link"
                                            class="h-3.5 w-3.5 stroke-[1.7]"></i>
                                         <div class="rtl:mr-1.5 ltr:ml-1.5 whitespace-nowrap">
-                                            {{$product_variant->guarranty->title}}
+                                            {{$product_variant->guaranty->title}}
                                         </div>
                                     </a>
                                 </td>

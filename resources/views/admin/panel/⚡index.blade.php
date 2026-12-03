@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ProductStatus;
 use App\Models\ProductVariant;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -11,26 +12,26 @@ class extends Component {
 
 
     #[Computed]
-    public function product_variants()
+    public function product_variants(): \Illuminate\Pagination\LengthAwarePaginator
     {
-        return ProductVariant::query()->where('status', \App\Enums\ProductStatus::Waiting->value)->paginate(10);
+        return ProductVariant::query()->where('status', ProductStatus::Waiting->value)->paginate(10);
     }
 
-    public function approveProductVariant($id)
+    public function approveProductVariant($id): void
     {
         $variant = ProductVariant::query()->find($id);
         $product_discount_price = $variant->product->discount_price;
-        if($variant->discount_price < $product_discount_price){
+        if ($variant->discount_price < $product_discount_price) {
             $variant->product->update([
-                'lowest_product_id'=> $variant->id,
-                'price'=>$variant->price,
-                'discount'=>$variant->discount,
-                'discount_price'=>$variant->discount_price,
+                'lowest_product_id' => $variant->id,
+                'price' => $variant->price,
+                'discount' => $variant->discount,
+                'discount_price' => $variant->discount_price,
             ]);
         }
         $variant->update(
             [
-                'status'=> \App\Enums\ProductStatus::Active->value
+                'status' => ProductStatus::Active->value
             ]
         );
     }
@@ -279,78 +280,80 @@ class extends Component {
                                class="w-full rtl:text-right ltr:text-left border-separate border-spacing-y-[10px]">
                             <tbody>
                             @foreach($this->product_variants as $product_variant)
-                            <tr data-tw-merge="" class="">
-                                <td data-tw-merge=""
-                                    class="px-5 py-3 border-b dark:border-darkmode-300 box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] rtl:first:rounded-r-[0.6rem] ltr:first:rounded-l-[0.6rem] rtl:first:border-r ltr:first:border-l rtl:last:rounded-l-[0.6rem] ltr:last:rounded-r-[0.6rem] rtl:last:border-l ltr:last:border-r dark:bg-darkmode-600">
-                                    <div class="flex items-center">
-                                        <i data-tw-merge="" data-lucide="laptop"
-                                           class="h-6 w-6 fill-primary/10 stroke-[0.8] text-theme-1"></i>
-                                        <div class="rtl:mr-3.5 ltr:ml-3.5">
-                                            <a class="font-medium whitespace-nowrap" href="">
-                                                {{$product_variant->product->title}}
-                                            </a>
-                                            <div class="mt-1 text-xs whitespace-nowrap text-slate-500">
-                                                {{$product_variant->product->category->title}}
+                                <tr data-tw-merge="" class="">
+                                    <td data-tw-merge=""
+                                        class="px-5 py-3 border-b dark:border-darkmode-300 box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] rtl:first:rounded-r-[0.6rem] ltr:first:rounded-l-[0.6rem] rtl:first:border-r ltr:first:border-l rtl:last:rounded-l-[0.6rem] ltr:last:rounded-r-[0.6rem] rtl:last:border-l ltr:last:border-r dark:bg-darkmode-600">
+                                        <div class="flex items-center">
+                                            <i data-tw-merge="" data-lucide="laptop"
+                                               class="h-6 w-6 fill-primary/10 stroke-[0.8] text-theme-1"></i>
+                                            <div class="rtl:mr-3.5 ltr:ml-3.5">
+                                                <a class="font-medium whitespace-nowrap" href="">
+                                                    {{$product_variant->product->title}}
+                                                </a>
+                                                <div class="mt-1 text-xs whitespace-nowrap text-slate-500">
+                                                    {{$product_variant->product->category->title}}
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
-                                </td>
-                                <td data-tw-merge=""
-                                    class="px-5 py-3 border-b dark:border-darkmode-300 box w-60 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] rtl:first:rounded-r-[0.6rem] ltr:first:rounded-l-[0.6rem] rtl:first:border-r ltr:first:border-l rtl:last:rounded-l-[0.6rem] ltr:last:rounded-r-[0.6rem] rtl:last:border-l ltr:last:border-r dark:bg-darkmode-600">
-                                    <div class="mb-1 text-xs whitespace-nowrap text-slate-500">
-                                        {{$product_variant->seller->title}}
-                                    </div>
-                                    <a class="flex items-center text-primary" href="">
-                                        <i data-tw-merge="" data-lucide="external-link"
-                                           class="h-3.5 w-3.5 stroke-[1.7]"></i>
-                                        <div class="rtl:mr-1.5 ltr:ml-1.5 whitespace-nowrap">
-                                            {{$product_variant->guarranty->title}}
+                                    </td>
+                                    <td data-tw-merge=""
+                                        class="px-5 py-3 border-b dark:border-darkmode-300 box w-60 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] rtl:first:rounded-r-[0.6rem] ltr:first:rounded-l-[0.6rem] rtl:first:border-r ltr:first:border-l rtl:last:rounded-l-[0.6rem] ltr:last:rounded-r-[0.6rem] rtl:last:border-l ltr:last:border-r dark:bg-darkmode-600">
+                                        <div class="mb-1 text-xs whitespace-nowrap text-slate-500">
+                                            {{$product_variant->seller->title}}
                                         </div>
-                                    </a>
-                                </td>
-                                <td data-tw-merge=""
-                                    class="px-5 py-3 border-b dark:border-darkmode-300 box w-60 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] rtl:first:rounded-r-[0.6rem] ltr:first:rounded-l-[0.6rem] rtl:first:border-r ltr:first:border-l rtl:last:rounded-l-[0.6rem] ltr:last:rounded-r-[0.6rem] rtl:last:border-l ltr:last:border-r dark:bg-darkmode-600">
-                                    <div class="mb-1 text-xs whitespace-nowrap text-slate-500">
-                                        قیمت
-                                    </div>
-                                    <a class="flex items-center text-primary" href="">
-                                        <i data-tw-merge="" data-lucide="external-link"
-                                           class="h-3.5 w-3.5 stroke-[1.7]"></i>
-                                        <div class="rtl:mr-1.5 ltr:ml-1.5 whitespace-nowrap">
-                                            {{$product_variant->price}}تومان
+                                        <a class="flex items-center text-primary" href="">
+                                            <i data-tw-merge="" data-lucide="external-link"
+                                               class="h-3.5 w-3.5 stroke-[1.7]"></i>
+                                            <div class="rtl:mr-1.5 ltr:ml-1.5 whitespace-nowrap">
+                                                {{$product_variant->guaranty->title}}
+                                            </div>
+                                        </a>
+                                    </td>
+                                    <td data-tw-merge=""
+                                        class="px-5 py-3 border-b dark:border-darkmode-300 box w-60 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] rtl:first:rounded-r-[0.6rem] ltr:first:rounded-l-[0.6rem] rtl:first:border-r ltr:first:border-l rtl:last:rounded-l-[0.6rem] ltr:last:rounded-r-[0.6rem] rtl:last:border-l ltr:last:border-r dark:bg-darkmode-600">
+                                        <div class="mb-1 text-xs whitespace-nowrap text-slate-500">
+                                            قیمت
                                         </div>
-                                    </a>
-                                </td>
-                                <td data-tw-merge=""
-                                    class="px-5 py-3 border-b dark:border-darkmode-300 box w-44 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] rtl:first:rounded-r-[0.6rem] ltr:first:rounded-l-[0.6rem] rtl:first:border-r ltr:first:border-l rtl:last:rounded-l-[0.6rem] ltr:last:rounded-r-[0.6rem] rtl:last:border-l ltr:last:border-r dark:bg-darkmode-600">
-                                    <div class="mb-1 text-xs whitespace-nowrap text-slate-500">
-                                        تخفیف
-                                    </div>
-                                    <div class="flex items-center text-primary">
-                                        <i data-tw-merge="" data-lucide="arrow-left-square"
-                                           class="h-3.5 w-3.5 stroke-[1.7]"></i>
-                                        <div class="rtl:mr-1.5 ltr:ml-1.5 whitespace-nowrap">
-                                            {{$product_variant->discount}}درصد
+                                        <a class="flex items-center text-primary" href="">
+                                            <i data-tw-merge="" data-lucide="external-link"
+                                               class="h-3.5 w-3.5 stroke-[1.7]"></i>
+                                            <div class="rtl:mr-1.5 ltr:ml-1.5 whitespace-nowrap">
+                                                {{$product_variant->price}}تومان
+                                            </div>
+                                        </a>
+                                    </td>
+                                    <td data-tw-merge=""
+                                        class="px-5 py-3 border-b dark:border-darkmode-300 box w-44 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] rtl:first:rounded-r-[0.6rem] ltr:first:rounded-l-[0.6rem] rtl:first:border-r ltr:first:border-l rtl:last:rounded-l-[0.6rem] ltr:last:rounded-r-[0.6rem] rtl:last:border-l ltr:last:border-r dark:bg-darkmode-600">
+                                        <div class="mb-1 text-xs whitespace-nowrap text-slate-500">
+                                            تخفیف
                                         </div>
-                                    </div>
-                                </td>
-                                <td data-tw-merge=""
-                                    class="px-5 py-3 border-b dark:border-darkmode-300 box w-44 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] rtl:first:rounded-r-[0.6rem] ltr:first:rounded-l-[0.6rem] rtl:first:border-r ltr:first:border-l rtl:last:rounded-l-[0.6rem] ltr:last:rounded-r-[0.6rem] rtl:last:border-l ltr:last:border-r dark:bg-darkmode-600">
-                                    <div class="mb-1 text-xs whitespace-nowrap text-slate-500">
-                                        تاریخ
-                                    </div>
-                                    <div class="whitespace-nowrap">{{\Hekmatinasser\Verta\Facades\Verta::instance($product_variant->created_at)->formatJalaliDate()}}</div>
-                                </td>
-                                <td data-tw-merge=""
-                                    class="px-5 border-b dark:border-darkmode-300 box relative w-20 rounded-l-none rounded-r-none border-x-0 py-0 shadow-[5px_3px_5px_#00000005] rtl:first:rounded-r-[0.6rem] ltr:first:rounded-l-[0.6rem] rtl:first:border-r ltr:first:border-l rtl:last:rounded-l-[0.6rem] ltr:last:rounded-r-[0.6rem] rtl:last:border-l ltr:last:border-r dark:bg-darkmode-600">
-                                    <div class="flex items-center justify-center">
-                                        <div data-tw-merge="" data-tw-placement="bottom-start"
-                                             class="relative h-5 dropdown">
-                                            <x-akar-chat-approve class="text-info h-6 w-6 cursor-pointer" wire:click="approveProductVariant({{$product_variant->id}})" />
+                                        <div class="flex items-center text-primary">
+                                            <i data-tw-merge="" data-lucide="arrow-left-square"
+                                               class="h-3.5 w-3.5 stroke-[1.7]"></i>
+                                            <div class="rtl:mr-1.5 ltr:ml-1.5 whitespace-nowrap">
+                                                {{$product_variant->discount}}درصد
+                                            </div>
                                         </div>
-                                    </div>
-                                </td>
-                            </tr>
+                                    </td>
+                                    <td data-tw-merge=""
+                                        class="px-5 py-3 border-b dark:border-darkmode-300 box w-44 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] rtl:first:rounded-r-[0.6rem] ltr:first:rounded-l-[0.6rem] rtl:first:border-r ltr:first:border-l rtl:last:rounded-l-[0.6rem] ltr:last:rounded-r-[0.6rem] rtl:last:border-l ltr:last:border-r dark:bg-darkmode-600">
+                                        <div class="mb-1 text-xs whitespace-nowrap text-slate-500">
+                                            تاریخ
+                                        </div>
+                                        <div
+                                            class="whitespace-nowrap">{{\Hekmatinasser\Verta\Facades\Verta::instance($product_variant->created_at)->formatJalaliDate()}}</div>
+                                    </td>
+                                    <td data-tw-merge=""
+                                        class="px-5 border-b dark:border-darkmode-300 box relative w-20 rounded-l-none rounded-r-none border-x-0 py-0 shadow-[5px_3px_5px_#00000005] rtl:first:rounded-r-[0.6rem] ltr:first:rounded-l-[0.6rem] rtl:first:border-r ltr:first:border-l rtl:last:rounded-l-[0.6rem] ltr:last:rounded-r-[0.6rem] rtl:last:border-l ltr:last:border-r dark:bg-darkmode-600">
+                                        <div class="flex items-center justify-center">
+                                            <div data-tw-merge="" data-tw-placement="bottom-start"
+                                                 class="relative h-5 dropdown">
+                                                <x-akar-chat-approve class="text-info h-6 w-6 cursor-pointer"
+                                                                     wire:click="approveProductVariant({{$product_variant->id}})"/>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
                             @endforeach
                             </tbody>
                         </table>
