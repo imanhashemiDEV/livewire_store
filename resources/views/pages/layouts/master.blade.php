@@ -368,6 +368,13 @@
                                     پنل مدیریت
                                 </a>
                             @endif
+                            <a href="{{route('user.dashboard')}}"
+                               class="flex items-center gap-x-2  hover:bg-red-500 dark:hover:bg-red-500 hover:text-gray-100">
+                                <svg class="h-5 w-5">
+                                    <use href="#arrow-left-end"></use>
+                                </svg>
+                                حساب کاربری
+                            </a>
                             <a href="#"
                                class="flex items-center gap-x-2  hover:bg-red-500 dark:hover:bg-red-500 hover:text-gray-100">
                                 <svg class="h-5 w-5">
