@@ -25,6 +25,8 @@ Route::post('/update_password', [ResetPasswordByMobileController::class, 'update
 //---------- Dashboard Routes --------//
 Route::middleware('auth')->group(function (){
     Route::livewire('/user_dashboard', 'pages::store.dashboard')->name('user.dashboard');
+    Route::livewire('/user_dashboard_orders', 'pages::store.dashboard_orders')->name('user.dashboard_orders');
+    Route::livewire('/user_dashboard_order_details/{order}', 'pages::store.dashboard_order_details')->name('user.dashboard_order_details');
 });
 
 //---------- Seller Routes --------//
