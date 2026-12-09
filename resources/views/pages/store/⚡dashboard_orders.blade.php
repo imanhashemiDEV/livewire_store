@@ -40,53 +40,7 @@ class extends Component {
                         </svg>
                     </span>
             </div>
-            <ul
-                class="w-full relative space-y-2 child:duration-300 child:transition-all child:py-3  child:px-2 child:flex child:gap-x-2 text-lg child:cursor-pointer child:rounded-lg">
-                <li class="hover:text-blue-500">
-                    <svg class="w-6 h-6 ">
-                        <use href="#squares"></use>
-                    </svg>
-                    <a href="dashboard.html">داشبورد</a>
-                </li>
-                <li class=" bg-blue-500/10 text-blue-500">
-                    <svg class="w-6 h-6 ">
-                        <use href="#shopping-bag"></use>
-                    </svg>
-                    <a href="dashboard-orders.html">
-                        سفارش ها
-                    </a>
-                </li>
-                <li class="hover:text-blue-500">
-                    <svg class="w-6 h-6 ">
-                        <use href="#heart"></use>
-                    </svg>
-                    <a href="dashboard-favorite.html">علاقه‌مندی ها</a>
-                </li>
-                <li class="hover:text-blue-500">
-                    <svg class="w-6 h-6 ">
-                        <use href="#map"></use>
-                    </svg>
-                    <a href="dashboard-address.html">آدرس ها</a>
-                </li>
-                <li class="hover:text-blue-500">
-                    <svg class="w-6 h-6 ">
-                        <use href="#bell"></use>
-                    </svg>
-                    <a href="dashboard-messages.html">پیام ها</a>
-                </li>
-                <li class="hover:text-blue-500">
-                    <svg class="w-6 h-6 ">
-                        <use href="#cog"></use>
-                    </svg>
-                    <a href="dashboard-account.html">اطلاعات حساب </a>
-                </li>
-                <li class="text-red-400">
-                    <svg class="w-6 h-6 ">
-                        <use href="#arrow-left-end"></use>
-                    </svg>
-                    <a href="index.html">خروج</a>
-                </li>
-            </ul>
+            @include('pages.components.dashboard_menu')
         </div>
         <!-- TOP FILTER BOX & PRODUCT & PAGINATION -->
         <div class="lg:w-3/4">
@@ -156,6 +110,9 @@ class extends Component {
                             <th scope="col" class="px-6 py-3.5">
                                 وضعیت
                             </th>
+                            <th scope="col" class="px-6 py-3.5">
+                                جزئیات سفارش
+                            </th>
                         </tr>
                         </thead>
                         <tbody>
@@ -173,8 +130,13 @@ class extends Component {
                                 <td class="px-6 py-5">
                                     {{$order->address}}
                                 </td>
-                                <td class="px-6 py-5 text-red-500 font-DanaDemiBold">
-                                    {{$order->status}}
+                                <td class="px-6 py-5 text-{{\App\Enums\OrderStatus::tryFrom($order->status)?->color() ?? 'red'}}-500 font-DanaDemiBold">
+                                    {{\App\Enums\OrderStatus::tryFrom($order->status)?->label() ?? $order->status}}
+                                </td>
+                                <td class="px-6 py-5">
+                                    <a href="{{route('user.dashboard_order_details', $order->id)}}">
+                                        <x-tabler-list-details-f class="h-4 w-4 text-blue-500" />
+                                    </a>
                                 </td>
                             </tr>
                         @endforeach
