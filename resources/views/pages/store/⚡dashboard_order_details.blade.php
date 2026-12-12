@@ -8,10 +8,6 @@ new #[Layout('pages.layouts.master'), Title('جزئیات سفارش')]
 class extends Component {
 
     public \App\Models\Order $order;
-    public function mount()
-    {
-
-    }
 };
 ?>
 
@@ -185,7 +181,7 @@ class extends Component {
                             <tr class="bg-white border-b cursor-pointer dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-all">
                                 <th scope="row"
                                     class="px-6 py-5 font-medium text-gray-900 whitespace-nowrap dark:text-white flex items-center gap-x-2">
-                                    <img class="w-10 object-cover" src="./images/products/11.png" alt="">
+                                    <img class="w-10 object-cover" src="{{$detail->product->getMedia('products')->first()->getUrl()}}" alt="">
                                     {{$detail->product->title}}
                                 </th>
                                 <td class="px-6 py-5">
@@ -203,43 +199,14 @@ class extends Component {
                                 <td class="px-6 py-5">
                                     {{$detail->guaranty->title}}
                                 </td>
-                                <td class="px-6 py-5 text-red-500 font-DanaDemiBold">
-                                    {{$detail->status}}
+                                <td class="px-6 py-5 text-{{\App\Enums\OrderDetailsStatus::tryFrom($detail->status)?->color() ?? 'red'}}-500 font-DanaDemiBold">
+                                    {{\App\Enums\OrderDetailsStatus::tryFrom($detail->status)?->label() ?? $detail->status}}
                                 </td>
                             </tr>
                         @endforeach
                         </tbody>
                     </table>
                 </div>
-            </div>
-            <div class="w-full flex flex-col shadow rounded-lg p-4 dark:bg-gray-800 bg-white mt-5 mb-8">
-                <div class="flex items-center justify-between">
-                 <span class="flex items-center gap-x-2">
-                    <img src="./images/svg/map.png" class="w-8" alt="">
-                    <h2 class="font-DanaMedium text-lg"> آدرس های من:</h2>
-                </span>
-                    <a href="#" class="flex items-center gap-x-1 text-blue-500">
-                        <svg class="size-5  ">
-                            <use href="#plus"></use>
-                        </svg>
-                        <h2 class="font-DanaMedium">آدرس جدید</h2>
-                    </a>
-                </div>
-                <ul class="mt-5 space-y-3">
-                    <li class="w-full border border-blue-300 dark:border-blue-400 p-4 rounded-lg">
-                        <span href="#" class="flex items-center gap-x-1 text-blue-500 dark:text-blue-400">
-                            <svg class="size-6">
-                            <use href="#map"></use>
-                            </svg>
-                            <h2 class="font-DanaMedium">نام آدرس</h2>
-                        </span>
-                        <div class="space-y-1.5 text-gray-600 dark:text-gray-300 mt-3 mr-2">
-                            <p>استان تهران-بلوار آزادی، خیابان استاد معین، کوچه گلستان، پلاک ۱۰ </p>
-                            <p>کد پستی: 000000000</p>
-                            <p>گیرنده: پارسا وصالی | ۰۹000000000</p>
-                        </div>
-                    </li>
-                </ul>
             </div>
         </div>
     </div>
