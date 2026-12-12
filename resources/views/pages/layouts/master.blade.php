@@ -1130,7 +1130,7 @@
 <!-- Overlay -->
 <div class="overlay"></div>
 <div class="search-overlay"></div>
-
+<script src="{{url('vendor/sweetalert2/sweetalert2.all.min.js')}}"></script>
 <script src="{{url('store/scripts/swiper-bundle.min.js')}}"></script>
 <script src="{{url('store/scripts/app.js')}}"></script>
 <script type="module" src="{{url('store/scripts/slider.js')}}"></script>

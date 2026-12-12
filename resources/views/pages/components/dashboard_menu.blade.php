@@ -18,7 +18,7 @@
         <svg class="w-6 h-6 ">
             <use href="#cog"></use>
         </svg>
-        <a href="#">اطلاعات حساب </a>
+        <a href="{{route('user.profile')}}">اطلاعات حساب </a>
     </li>
     <li class="text-red-400 cursor-pointer" onclick="document.getElementById('dashboard-logout').submit()">
         <svg class="w-6 h-6 ">

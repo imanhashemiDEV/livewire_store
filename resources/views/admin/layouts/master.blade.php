@@ -304,7 +304,7 @@
 <script src="{{url('panel/js/components/base/tippy.js')}}"></script>
 <script src="{{url('panel/js/themes/echo.js')}}"></script>
 <script src="{{url('panel/js/components/quick-search.js')}}"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="{{url('vendor/sweetalert2/sweetalert2.all.min.js')}}"></script>
 <!-- END: Vendor JS Assets-->
 <!-- BEGIN: Pages, layouts, components JS Assets-->
 <!-- END: Pages, layouts, components JS Assets-->
