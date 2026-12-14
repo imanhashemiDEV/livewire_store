@@ -20,6 +20,12 @@
         </svg>
         <a href="{{route('user.profile')}}">اطلاعات حساب </a>
     </li>
+    <li class=" hover:text-blue-500">
+        <svg class="w-6 h-6 ">
+            <use href="#cog"></use>
+        </svg>
+        <a href="{{route('user.seller.request')}}">درخواست فروشندگی</a>
+    </li>
     <li class="text-red-400 cursor-pointer" onclick="document.getElementById('dashboard-logout').submit()">
         <svg class="w-6 h-6 ">
             <use href="#arrow-left-end"></use>
