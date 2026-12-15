@@ -10,20 +10,23 @@ use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 new #[Layout('pages.layouts.master'), Title('درخواست فروشندگی')]
 class extends Component {
 
-    public $title;
-    public $phone;
-    public $address;
-    public $website;
-    public $description;
-    public Seller $seller;
+    public String $title = '';
+    public String $phone = '';
+    public String $address = '';
+    public String $website = '';
+    public String $description = '';
+    public ?Seller $seller = null;
 
     public function mount(): void
     {
-        $this->seller = Seller::query()->find(auth()->user()->id);
-        $this->title = $this->seller->title;
-        $this->phone = $this->seller->phone;
-        $this->address = $this->seller->address;
-        $this->website = $this->seller->website;
+        $this->seller = Seller::query()->where('user_id',auth()->user()->id)->first();
+
+        if($this->seller){
+            $this->title = $this->seller->title;
+            $this->phone = $this->seller->phone;
+            $this->description = $this->seller->description ?? '';
+            $this->website = $this->seller->website ?? '';
+        }
     }
 
     public function updateSeller(): void
@@ -34,11 +37,12 @@ class extends Component {
         ]);
 
         if($this->seller){
+
             $this->seller->update([
                 'title' => $this->title,
                 'slug'=> make_slug($this->title),
                 'phone' => $this->phone,
-                'address' => $this->address,
+                'description' => $this->description,
                 'website' => $this->website,
             ]);
 
@@ -46,11 +50,13 @@ class extends Component {
                 ->success()
                 ->show();
         }else{
+
             Seller::query()->create([
+                'user_id'=> auth()->user()->id,
                 'title' => $this->title,
                 'slug'=> make_slug($this->title),
                 'phone' => $this->phone,
-                'address' => $this->address,
+                'description' => $this->description,
                 'website' => $this->website,
             ]);
 
@@ -66,26 +72,7 @@ class extends Component {
 <main class="container relative">
     <div class="flex flex-col lg:flex-row gap-x-8 mt-10">
         <!-- SIDE MENU -->
-        <div
-            class="lg:sticky mb-8 top-1 h-fit lg:w-1/4 hidden lg:flex flex-col gap-y-4 items-center shadow rounded-lg p-4 dark:bg-gray-800 bg-white">
-            <!-- NAME AND AVATAR  -->
-            <div class="w-full flex items-center justify-between border-b border-gray-200 dark:border-white/20 py-3">
-                <div class="flex items-center gap-x-3">
-                    <img src="./images/svg/user.png" class="size-10 ring-2 ring-gray-400/20 rounded-full"
-                         alt="AVATAR">
-                    <span class="felx flex-col gap-y-2">
-                            <p class="font-DanaMedium text-lg">پارسا وصالی</p>
-                            <p class="text-gray-400">09100000001</p>
-                        </span>
-                </div>
-                <span>
-                        <svg class="w-6 h-6 cursor-pointer text-blue-500">
-                            <use href="#edit"></use>
-                        </svg>
-                    </span>
-            </div>
-            @include('pages.components.dashboard_menu')
-        </div>
+        <livewire:pages::components.sidebar/>
         <!-- TOP FILTER BOX & PRODUCT & PAGINATION -->
         <div class="lg:w-3/4">
             <div class="flex lg:hidden">
@@ -177,7 +164,7 @@ class extends Component {
                     <!-- ITEM -->
                     <div>
                         <label for="email" class="block text-sm font-DanaMedium text-gray-500 dark:text-gray-300">
-                           عنوان شرکت
+                            عنوان شرکت
                         </label>
                         <div class="mt-3 relative">
                             <input type="text" wire:model="title" placeholder="پارسا وصالی"
@@ -188,6 +175,9 @@ class extends Component {
                                     <use href="#edit"></use>
                                 </svg>
                             </button>
+                            @error('title')
+                                <span class="text-red-500">{{ $message }}</span>
+                            @enderror
                         </div>
                     </div>
                     <!-- ITEM -->
@@ -204,6 +194,9 @@ class extends Component {
                                     <use href="#edit"></use>
                                 </svg>
                             </button>
+                            @error('phone')
+                            <span class="text-red-500">{{ $message }}</span>
+                            @enderror
                         </div>
                     </div>
                     <!-- ITEM -->
@@ -224,11 +217,11 @@ class extends Component {
                     </div>
                     <!-- ITEM -->
                     <div>
-                        <label for="password" class="block text-sm font-DanaMedium text-gray-500 dark:text-gray-300">
-                           توضیحات
+                        <label for="description" class="block text-sm font-DanaMedium text-gray-500 dark:text-gray-300">
+                            توضیحات
                         </label>
                         <div class="mt-3 relative">
-                            <input type="text" wire:model="description" placeholder="......"
+                            <input type="text" wire:model="description"
                                    class="block w-full p-2.5 text-base outline dark:outline-none outline-1 -outline-offset-1 placeholder:text-gray-400 transition-all
                      text-gray-800 dark:text-gray-100 dark:bg-gray-900 bg-slate-100 border border-transparent hover:border-slate-200 appearance-none rounded-md outline-none focus:bg-white focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 dark:focus:ring-blue-400">
                             <button type="button" class="absolute left-3 top-3 z-10">

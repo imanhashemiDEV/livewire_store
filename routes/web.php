@@ -27,7 +27,7 @@ Route::middleware('auth')->group(function (){
     Route::livewire('/user_dashboard', 'pages::store.dashboard')->name('user.dashboard');
     Route::livewire('/user_dashboard_orders', 'pages::store.dashboard_orders')->name('user.dashboard_orders');
     Route::livewire('/user_dashboard_order_details/{order}', 'pages::store.dashboard_order_details')->name('user.dashboard_order_details');
-    Route::livewire('/user_prifile', 'pages::store.profile')->name('user.profile');
+    Route::livewire('/user_profile', 'pages::store.profile')->name('user.profile');
     Route::livewire('/user_seller_request', 'pages::store.seller_request')->name('user.seller.request');
 });
 
