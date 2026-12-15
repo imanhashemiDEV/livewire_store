@@ -38,7 +38,8 @@ class extends Component {
     public function changeStatus($id)
     {
         $seller = Seller::query()->find($id);
-        if($seller->status === \App\Enums\SellerStatus::Active->value){
+        $user = \App\Models\User::query()->find($seller->user_id);
+        if($seller->status === \App\Enums\SellerStatus::Banned->value){
             $seller->update([
                 'status'=> \App\Enums\SellerStatus::Rejected->value
             ]);
@@ -48,12 +49,14 @@ class extends Component {
             ]);
         }elseif($seller->status === \App\Enums\SellerStatus::Waiting->value){
             $seller->update([
-                'status'=> \App\Enums\SellerStatus::Banned->value
-            ]);
-        }elseif($seller->status === \App\Enums\SellerStatus::Banned->value){
-            $seller->update([
                 'status'=> \App\Enums\SellerStatus::Active->value
             ]);
+            $user->assignRole('فروشنده');
+        }elseif($seller->status === \App\Enums\SellerStatus::Active->value){
+            $seller->update([
+                'status'=> \App\Enums\SellerStatus::Banned->value
+            ]);
+            $user->removeRole('فروشنده');
         }
     }
 

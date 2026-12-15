@@ -5,7 +5,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>قالب فروشگاهی کارین</title>
+    <title>فروشگاه کارین</title>
     <link rel="stylesheet" href="{{url('store/styles/app.css')}}">
     <!-- link -->
     <link rel="stylesheet" href="{{url('store/styles/swiper-bundle.min.css')}}">
@@ -278,17 +278,6 @@
                                     <use href="#arrow-up-right" />
                                 </svg>
                             </li>
-                            <li>
-                                <a href="#" class="flex items-center gap-x-2">
-                                    <svg class="size-5">
-                                        <use href="#search" />
-                                    </svg>
-                                    کاور ایفون 16
-                                </a>
-                                <svg class="size-4">
-                                    <use href="#arrow-up-right" />
-                                </svg>
-                            </li>
                         </ul>
                     </div>
                     <!-- Trend -->
@@ -305,12 +294,6 @@
                             </li>
                             <li>
                                 <a href="#">#لپ تاپ</a>
-                            </li>
-                            <li>
-                                <a href="#">#هدفون</a>
-                            </li>
-                            <li>
-                                <a href="#">#هلدر</a>
                             </li>
                         </ul>
                     </div>
@@ -368,6 +351,15 @@
                                     پنل مدیریت
                                 </a>
                             @endif
+                            @if(auth()->user()->isSeller())
+                                <a href="{{route('seller.panel')}}"
+                                   class="flex items-center gap-x-2  hover:bg-blue-500 hover:text-gray-100">
+                                    <svg class="h-5 w-5">
+                                        <use href="#user"></use>
+                                    </svg>
+                                    پنل فروشنده
+                                </a>
+                            @endif
                             <a href="{{route('user.dashboard')}}"
                                class="flex items-center gap-x-2  hover:bg-red-500 dark:hover:bg-red-500 hover:text-gray-100">
                                 <svg class="h-5 w-5">
@@ -375,12 +367,15 @@
                                 </svg>
                                 حساب کاربری
                             </a>
-                            <a href="#"
+                            <a onclick="document.getElementById('{{ $logoutFormId ?? 'dashboard-logout' }}').submit()"
                                class="flex items-center gap-x-2  hover:bg-red-500 dark:hover:bg-red-500 hover:text-gray-100">
                                 <svg class="h-5 w-5">
                                     <use href="#arrow-left-end"></use>
                                 </svg>
                                 خروج از حساب
+                                <form id="{{ $logoutFormId ?? 'dashboard-logout' }}" method="POST" action="{{route('logout')}}" class="hidden">
+                                    @csrf
+                                </form>
                             </a>
                         @endauth
                         @guest
