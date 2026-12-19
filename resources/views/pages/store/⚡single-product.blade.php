@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Cart;
+use App\Models\Comment;
 use App\Models\ProductVariant;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -12,11 +13,15 @@ new #[Layout('pages.layouts.master'), Title('جزئیات محصول')]
 class extends Component {
 
     public Product $product;
+    public $comments;
     public $product_price;
     public $total_price;
     public $mainImage;
     public $count = 1;
     public $selected_variant;
+
+    public bool $approved = false;
+    public String $content;
 
     public function mount(): void
     {
@@ -31,6 +36,8 @@ class extends Component {
             $this->redirectRoute('store.index');
         }
 
+        $this->comments = Comment::query()->where('product_id', $this->product->id)->get();
+
     }
 
     public function setMainImage($path): void
@@ -42,6 +49,23 @@ class extends Component {
     public function relatedProducts()
     {
         return Product::query()->where('category_id', $this->product->category_id)->take(6)->get();
+    }
+
+    public function setCommentApprove($bool)
+    {
+        $this->approved = $bool;
+    }
+
+    public function submitComment(): void
+    {
+        Comment::query()->create([
+            'product_id'=> $this->product->id,
+            'user_id' => auth()->user()->id,
+            'content' => $this->content,
+            'approved'=> $this->approved
+        ]);
+
+        session()->flash('success','نظر شما ثبت شد و پس از تایید نمای شداده خواهد شد');
     }
 
     public function setProduct($id): void
@@ -78,10 +102,10 @@ class extends Component {
                 ->where('product_variant_id', $variant['id'])->exists();
             if (!$cart_exists) {
                 Cart::query()->create([
-                    'user_id'=>$user->id,
-                    'product_id'=>$this->product->id,
-                    'count'=>$this->count,
-                    'product_variant_id'=>$variant['id']
+                    'user_id' => $user->id,
+                    'product_id' => $this->product->id,
+                    'count' => $this->count,
+                    'product_variant_id' => $variant['id']
                 ]);
                 $this->redirectRoute('store.cart');
             }
@@ -430,329 +454,89 @@ class extends Component {
             <div class="w-full flex flex-col md:flex-row items-start gap-10">
                 <!-- SUBMIT COMMENT -->
                 <div class="lg:w-1/4 flex flex-col w-full ">
-                    <p class="font-DanaMedium text-lg mb-2">ثبت دیدگاه</p>
-                    <input type="text" placeholder="عنوان" class="tailwind-input">
+                    @if(session()->has('success'))
+                        <p class="text-sm text-white bg-green p-1">{{session('success')}}</p>
+                    @endif
+
                     <p class="text-gray-500 dark:text-white text-sm mb-4">این محصول را به دیگران پیشنهاد : </p>
                     <div class="grid grid-cols-12 child:col-span-6 gap-4 child:w-full  child:flex child:items-center child:justify-center child:gap-x-2 child:rounded-lg child:shadow child:py-2 mb-5 child:font-DanaMedium child:duration-300
                             child:transition-all">
-                        <button
-                            class="text-green-600 ring-transparent ring-1 focus:ring-green-600 dark:ring-white/20 dark:focus:ring-green-600">
+                        <button wire:click="setCommentApprove(true)"
+                                class="text-green-600 ring-transparent ring-1 focus:ring-green-600 dark:ring-white/20 dark:focus:ring-green-600">
                             <svg class="w-5 h-5">
                                 <use href="#hand-up"></use>
                             </svg>
                             میکنم
                         </button>
-                        <button
-                            class="text-red-500 ring-transparent ring-1 focus:ring-[#EF4343] dark:ring-white/20 dark:focus:ring-[#EF4343]">
+                        <button wire:click="setCommentApprove(false)"
+                                class="text-red-500 ring-transparent ring-1 focus:ring-[#EF4343] dark:ring-white/20 dark:focus:ring-[#EF4343]">
                             <svg class="w-5 h-5">
                                 <use href="#hand-down"></use>
                             </svg>
                             نمیکنم
                         </button>
                     </div>
-                    <textarea class="h-24 tailwind-input" placeholder="متن دیدگاه"></textarea>
-                    <button class="rounded-lg p-2 bg-blue-500 hover:bg-blue-600 text-white transition-all">ثبت</button>
+                    <textarea wire:model="content" class="h-24 tailwind-input" placeholder="متن دیدگاه"></textarea>
+                    <button wire:click="submitComment"
+                            class="rounded-lg p-2 bg-blue-500 hover:bg-blue-600 text-white transition-all">ثبت
+                    </button>
                 </div>
 
                 <!-- ALL COMMENTS -->
                 <ul class="lg:w-3/4 flex flex-col gap-y-2 child:w-full ">
-                    <!-- COMMENT ITEMS -->
-                    <li class="child:flex py-4 border-b border-gray-200 dark:border-b-gray-200/20 child:border-white/20">
-                        <!-- TITLE -->
-                        <div class="flex items-center gap-x-2">
-                            <h2 class="font-DanaMedium text-lg mb-1">عملکرد سریع و روان</h2>
-                            <span class="px-2 py-1 mb-2 rounded-lg bg-blue-500 text-white text-xs">خریدار</span>
-                        </div>
-                        <!-- COOMENT TEXT -->
-                        <div class="flex-col">
-                            <h2 class="flex items-center gap-x-1 text-green-500 mb-4">
-                                <svg class="w-4 h-4">
-                                    <use href="#hand-up"></use>
-                                </svg>
-                                پیشنهاد میشود
-                            </h2>
-                            <p class="text-gray-500 dark:text-gray-200 mb-2 line-clamp-2">
-                                موبایل بspanیار spanریعی هspanت، اجرای برنامه‌ها بدون لگ انجام میشه. کیفیت spanاخت بدنه
-                                هم عالیه.
-                            </p>
-                        </div>
-                        <!-- COMMENT FOOTER -->
-                        <div class="mt-2 lg:mt-0 flex-col lg:flex-row gap-y-2 lg:items-center justify-between">
-                            <div class="flex items-center gap-x-4 text-gray-400 text-sm">
-                                <p>11 بهمن 1402</p>
-                                <p>امیررضا کریمی</p>
-                            </div>
-                            <div class="flex items-center gap-x-2 flex-wrap mt-2">
-                                <p class="text-gray-400 text-sm">آیا این دیدگاه برایتان مفید بود؟</p>
-                                <div class="flex items-center gap-x-2 child:flex child:items-center child:gap-x-1 child:rounded-lg child:p-2 child:font-DanaMedium child:duration-300
-                                    child:transition-all child:text-sm">
-                                    <button
-                                        class="text-green-600 ring-transparent ring-1 focus:ring-green-600  dark:focus:ring-green-600">
-                                        78
-                                        <svg class="w-4 h-4">
-                                            <use href="#hand-up"></use>
-                                        </svg>
-                                    </button>
-                                    <button
-                                        class="text-red-500 ring-transparent ring-1 focus:ring-[#EF4343]  dark:focus:ring-[#EF4343]">
-                                        25
-                                        <svg class="w-4 h-4">
-                                            <use href="#hand-down"></use>
-                                        </svg>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </li>
-                    <!-- COMMENT ITEMS -->
-                    <li class="child:flex py-4 border-b border-gray-200 dark:border-b-gray-200/20 child:border-white/20">
-                        <!-- TITLE -->
-                        <div class="flex items-center gap-x-2">
-                            <h2 class="font-DanaMedium text-lg mb-1"> دوربین ناامیدکننده بود </h2>
-                            <span class="px-2 py-1 mb-2 rounded-lg bg-blue-500 text-white text-xs">خریدار</span>
-                        </div>
-                        <!-- COOMENT TEXT -->
-                        <div class="flex-col">
-                            <h2 class="flex items-center gap-x-1 text-red-500 mb-4">
-                                <svg class="w-4 h-4">
-                                    <use href="#hand-down"></use>
-                                </svg>
-                                پیشنهاد نمیشود
-                            </h2>
-                            <p class="text-gray-500 dark:text-gray-200 mb-2">
-                                دوربین گوشی در نور کم کیفیت خوبی نداره. انتظار بیشتری داشتم.
-                            </p>
-                        </div>
-                        <!-- COMMENT FOOTER -->
-                        <div class="mt-2 lg:mt-0  flex-col lg:flex-row gap-y-2 lg:items-center justify-between">
-                            <div class="flex items-center gap-x-4 text-gray-400 text-sm">
-                                <p>12 بهمن 1402</p>
-                                <p>علی محمدی</p>
-                            </div>
-                            <div class="flex items-center gap-x-2 flex-wrap mt-2">
-                                <p class="text-gray-400 text-sm ">آیا این دیدگاه برایتان مفید بود؟</p>
-                                <div class="flex items-center gap-x-2 child:flex child:items-center child:gap-x-1 child:rounded-lg child:p-2 child:font-DanaMedium child:duration-300
-                                    child:transition-all child:text-sm">
-                                    <button
-                                        class="text-green-600 ring-transparent ring-1 focus:ring-green-600  dark:focus:ring-green-600">
-                                        4
-                                        <svg class="w-4 h-4">
-                                            <use href="#hand-up"></use>
-                                        </svg>
-                                    </button>
-                                    <button
-                                        class="text-red-500 ring-transparent ring-1 focus:ring-[#EF4343]  dark:focus:ring-[#EF4343]">
-                                        15
-                                        <svg class="w-4 h-4">
-                                            <use href="#hand-down"></use>
-                                        </svg>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </li>
-                    <!-- COMMENT ITEMS -->
-                    <li class="child:flex py-4 border-b border-gray-200  dark:border-b-gray-200/20 child:border-white/20">
-                        <!-- TITLE -->
-                        <div class="flex items-center gap-x-2">
-                            <h2 class="font-DanaMedium text-lg mb-1">باطری خیلی خوبه</h2>
-                            <span class="px-2 py-1 mb-2 rounded-lg bg-blue-500 text-white text-xs">خریدار</span>
-                        </div>
-                        <!-- COOMENT TEXT -->
-                        <div class="flex-col">
-                            <h2 class="flex items-center gap-x-1 text-green-500 mb-4">
-                                <svg class="w-4 h-4">
-                                    <use href="#hand-up"></use>
-                                </svg>
-                                پیشنهاد میشود
-                            </h2>
-                            <p class="text-gray-500 dark:text-gray-200 mb-2">
-                                شارژدهی گوشی فوق‌العاده‌spanت، با اspanتفاده معمولی تا دو روز هم دوام میاره.
-                            </p>
-                        </div>
-                        <!-- COMMENT FOOTER -->
-                        <div class="mt-2 lg:mt-0 flex-col lg:flex-row gap-y-2 lg:items-center justify-between">
-                            <div class="flex items-center gap-x-4 text-gray-400 text-sm">
-                                <p>1 بهمن 1402</p>
-                                <p>محمد صفدری</p>
-                            </div>
-                            <div class="flex items-center gap-x-2 flex-wrap mt-2">
-                                <p class="text-gray-400 text-sm">آیا این دیدگاه برایتان مفید بود؟</p>
-                                <div class="flex items-center gap-x-2 child:flex child:items-center child:gap-x-1 child:rounded-lg child:p-2 child:font-DanaMedium child:duration-300
-                                    child:transition-all child:text-sm">
-                                    <button
-                                        class="text-green-600 ring-transparent ring-1 focus:ring-green-600  dark:focus:ring-green-600">
-                                        7
-                                        <svg class="w-4 h-4">
-                                            <use href="#hand-up"></use>
-                                        </svg>
-                                    </button>
-                                    <button
-                                        class="text-red-500 ring-transparent ring-1 focus:ring-[#EF4343]  dark:focus:ring-[#EF4343]">
-                                        5
-                                        <svg class="w-4 h-4">
-                                            <use href="#hand-down"></use>
-                                        </svg>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </li>
+                    @foreach($this->comments as $comment)
+                        <li class="child:flex py-4 border-b border-gray-200 dark:border-b-gray-200/20 child:border-white/20">
 
-                    <!-- HIDDEN COMMENTS -->
-                    <!-- COMMENT ITEMS -->
-                    <li dark:border-b-gray-200>
-                        class="hidden-comment-item hidden child:flex py-4 border-b border-gray-200
-                        dark:border-b-gray-200/20 child:border-white/20">
-                        <!-- TITLE -->
-                        <div class="flex items-center gap-x-2">
-                            <h2 class="font-DanaMedium text-lg mb-1">باطری فوق‌العاده‌اspan</h2>
-                            <span class="px-2 py-1 mb-2 rounded-lg bg-blue-500 text-white text-xs">خریدار</span>
-                        </div>
-                        <!-- COOMENT TEXT -->
-                        <div class="flex-col">
-                            <h2 class="flex items-center gap-x-1 text-green-500 mb-4">
-                                <svg class="w-4 h-4">
-                                    <use href="#hand-up"></use>
-                                </svg>
-                                پیشنهاد میشود
-                            </h2>
-                            <p class="text-gray-500 dark:text-gray-200 mb-2 line-clamp-2">
-                                من باطری گوشی رو با استفاده زیاد تست کردم، دو روز کامل جواب داد. عالیه!
-                            </p>
-
-                        </div>
-                        <!-- COMMENT FOOTER -->
-                        <div class="mt-2 lg:mt-0 flex-col lg:flex-row gap-y-2 lg:items-center justify-between">
-                            <div class="flex items-center gap-x-4 text-gray-400 text-sm">
-                                <p>11 بهمن 1402</p>
-                                <p>امیررضا کریمی</p>
-                            </div>
-                            <div class="flex items-center gap-x-2 flex-wrap mt-2">
-                                <p class="text-gray-400 text-sm">آیا این دیدگاه برایتان مفید بود؟</p>
-                                <div class="flex items-center gap-x-2 child:flex child:items-center child:gap-x-1 child:rounded-lg child:p-2 child:font-DanaMedium child:duration-300
-                child:transition-all child:text-sm">
-                                    <button
-                                        class="text-green-600 ring-transparent ring-1 focus:ring-green-600  dark:focus:ring-green-600">
-                                        78
-                                        <svg class="w-4 h-4">
-                                            <use href="#hand-up"></use>
-                                        </svg>
-                                    </button>
-                                    <button
-                                        class="text-red-500 ring-transparent ring-1 focus:ring-[#EF4343]  dark:focus:ring-[#EF4343]">
-                                        25
+                            <!-- COOMENT TEXT -->
+                            <div class="flex-col">
+                                @if($comment->approved)
+                                <h2 class="flex items-center gap-x-1 text-green-500 mb-4">
+                                    <svg class="w-4 h-4">
+                                        <use href="#hand-up"></use>
+                                    </svg>
+                                        پیشنهاد میشود
+                                </h2>
+                                @else
+                                    <h2 class="flex items-center gap-x-1 text-red-500 mb-4">
                                         <svg class="w-4 h-4">
                                             <use href="#hand-down"></use>
                                         </svg>
-                                    </button>
+                                        پیشنهاد نمیشود
+                                    </h2>
+                                @endif
+                                <p class="text-gray-500 dark:text-gray-200 mb-2 line-clamp-2">
+                               {{$comment->content}}
+                                </p>
+                            </div>
+                            <!-- COMMENT FOOTER -->
+                            <div class="mt-2 lg:mt-0 flex-col lg:flex-row gap-y-2 lg:items-center justify-between">
+                                <div class="flex items-center gap-x-4 text-gray-400 text-sm">
+                                    <p>{{\Hekmatinasser\Verta\Verta::instance($comment->created_at)->formatJalaliDate()}}</p>
+                                    <p>{{$comment->user?->name ?? ""}}</p>
+                                </div>
+                                <div class="flex items-center gap-x-2 flex-wrap mt-2">
+                                    <p class="text-gray-400 text-sm">آیا این دیدگاه برایتان مفید بود؟</p>
+                                    <div class="flex items-center gap-x-2 child:flex child:items-center child:gap-x-1 child:rounded-lg child:p-2 child:font-DanaMedium child:duration-300
+                                    child:transition-all child:text-sm">
+                                        <button
+                                            class="text-green-600 ring-transparent ring-1 focus:ring-green-600  dark:focus:ring-green-600">
+                                            78
+                                            <svg class="w-4 h-4">
+                                                <use href="#hand-up"></use>
+                                            </svg>
+                                        </button>
+                                        <button
+                                            class="text-red-500 ring-transparent ring-1 focus:ring-[#EF4343]  dark:focus:ring-[#EF4343]">
+                                            25
+                                            <svg class="w-4 h-4">
+                                                <use href="#hand-down"></use>
+                                            </svg>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    </li>
-                    <!-- COMMENT ITEMS -->
-                    <li
-                        class="hidden-comment-item hidden child:flex py-4 border-b border-gray-200 dark:border-b-gray-200/20 child:border-white/20">
-                        <!-- TITLE -->
-                        <div class="flex items-center gap-x-2">
-                            <h2 class="font-DanaMedium text-lg mb-1"> بسته بندی خوب نبود </h2>
-                            <span class="px-2 py-1 mb-2 rounded-lg bg-blue-500 text-white text-xs">خریدار</span>
-                        </div>
-                        <!-- COOMENT TEXT -->
-                        <div class="flex-col">
-                            <h2 class="flex items-center gap-x-1 text-red-500 mb-4">
-                                <svg class="w-4 h-4">
-                                    <use href="#hand-down"></use>
-                                </svg>
-                                پیشنهاد نمیشود
-                            </h2>
-                            <p class="text-gray-500 dark:text-gray-200 mb-2">
-                                بسته بندی محصول ایراد داشت.
-                            </p>
-                        </div>
-                        <!-- COMMENT FOOTER -->
-                        <div class="mt-2 lg:mt-0  flex-col lg:flex-row gap-y-2 lg:items-center justify-between">
-                            <div class="flex items-center gap-x-4 text-gray-400 text-sm">
-                                <p>12 بهمن 1402</p>
-                                <p>علی محمدی</p>
-                            </div>
-                            <div class="flex items-center gap-x-2 flex-wrap mt-2">
-                                <p class="text-gray-400 text-sm">آیا این دیدگاه برایتان مفید بود؟</p>
-                                <div class="flex items-center gap-x-2 child:flex child:items-center child:gap-x-1 child:rounded-lg child:p-2 child:font-DanaMedium child:duration-300
-                child:transition-all child:text-sm">
-                                    <button
-                                        class="text-green-600 ring-transparent ring-1 focus:ring-green-600  dark:focus:ring-green-600">
-                                        4
-                                        <svg class="w-4 h-4">
-                                            <use href="#hand-up"></use>
-                                        </svg>
-                                    </button>
-                                    <button
-                                        class="text-red-500 ring-transparent ring-1 focus:ring-[#EF4343]  dark:focus:ring-[#EF4343]">
-                                        15
-                                        <svg class="w-4 h-4">
-                                            <use href="#hand-down"></use>
-                                        </svg>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </li>
-                    <!-- COMMENT ITEMS -->
-                    <li
-                        class="hidden-comment-item hidden child:flex py-4 border-b border-gray-200 dark:border-b-gray-200/20 child:border-white/20">
-                        <!-- TITLE -->
-                        <div class="flex items-center gap-x-2">
-                            <h2 class="font-DanaMedium text-lg mb-1">طراحی و رنگش فوق‌العاده‌spanت</h2>
-                            <span class="px-2 py-1 mb-2 rounded-lg bg-blue-500 text-white text-xs">خریدار</span>
-                        </div>
-                        <!-- COOMENT TEXT -->
-                        <div class="flex-col">
-                            <h2 class="flex items-center gap-x-1 text-green-500 mb-4">
-                                <svg class="w-4 h-4">
-                                    <use href="#hand-up"></use>
-                                </svg>
-                                پیشنهاد میشود
-                            </h2>
-                            <p class="text-gray-500 dark:text-gray-200 mb-2">
-                                کیفیت محصول عالیه
-                            </p>
-                        </div>
-                        <!-- COMMENT FOOTER -->
-                        <div class="mt-2 lg:mt-0 flex-col lg:flex-row gap-y-2 lg:items-center justify-between">
-                            <div class="flex items-center gap-x-4 text-gray-400 text-sm">
-                                <p>1 بهمن 1402</p>
-                                <p>محمد صفدری</p>
-                            </div>
-                            <div class="flex items-center gap-x-2 flex-wrap mt-2">
-                                <p class="text-gray-400 text-sm">آیا این دیدگاه برایتان مفید بود؟</p>
-                                <div class="flex items-center gap-x-2 child:flex child:items-center child:gap-x-1 child:rounded-lg child:p-2 child:font-DanaMedium child:duration-300
-                                child:transition-all child:text-sm">
-                                    <button
-                                        class="text-green-600 ring-transparent ring-1 focus:ring-green-600  dark:focus:ring-green-600">
-                                        7
-                                        <svg class="w-4 h-4">
-                                            <use href="#hand-up"></use>
-                                        </svg>
-                                    </button>
-                                    <button
-                                        class="text-red-500 ring-transparent ring-1 focus:ring-[#EF4343]  dark:focus:ring-[#EF4343]">
-                                        5
-                                        <svg class="w-4 h-4">
-                                            <use href="#hand-down"></use>
-                                        </svg>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </li>
-                    <button
-                        class="more-comment-btn w-full flex items-center justify-center gap-x-1 my-4 text-blue-600 dark:text-blue-400 font-DanaMedium">
-                        <p class="more-comment-text">مشاهده بیشتر</p>
-                        <svg class="size-4 more-comment-icon">
-                            <use href="#chevron"></use>
-                        </svg>
-                    </button>
+                        </li>
+                    @endforeach
                 </ul>
             </div>
         </div>
