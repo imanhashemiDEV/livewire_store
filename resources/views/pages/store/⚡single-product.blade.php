@@ -21,7 +21,8 @@ class extends Component {
     public $selected_variant;
 
     public bool $approved = false;
-    public String $content;
+    public String $content = '';
+    public string $activeTab = 'tab1';
 
     public function mount(): void
     {
@@ -56,6 +57,11 @@ class extends Component {
         $this->approved = $bool;
     }
 
+    public function setActiveTab(string $tab): void
+    {
+        $this->activeTab = $tab;
+    }
+
     public function submitComment(): void
     {
         Comment::query()->create([
@@ -65,7 +71,7 @@ class extends Component {
             'approved'=> $this->approved
         ]);
 
-        session()->flash('success','نظر شما ثبت شد و پس از تایید نمای شداده خواهد شد');
+        session()->flash('success','نظر شما ثبت شد و پس از تایید نمایش داده خواهد شد');
     }
 
     public function setProduct($id): void
@@ -409,11 +415,17 @@ class extends Component {
              class="relative mt-10 flex flex-col items-start gap-4 rounded-lg bg-white dark:bg-gray-800 shadow p-4">
         <div
             class="w-full py-3 flex items-center gap-x-6 child:font-DanaMedium tab-buttons z-10 border-b  border-gray-600/20 dark:border-b-gray-200/20">
-            <button class="tab-btn text-blue-500" data-target="tab1">معرفی محصول</button>
-            <button class="tab-btn text-gray-500 dark:text-gray-300" data-target="tab2">مشخصات</button>
-            <button class="tab-btn text-gray-500 dark:text-gray-300" data-target="tab3">دیدگاه‌ها</button>
+            <button wire:click="setActiveTab('tab1')"
+                    @class(['tab-btn', 'text-blue-500' => $activeTab === 'tab1', 'text-gray-500 dark:text-gray-300' => $activeTab !== 'tab1'])
+                    data-target="tab1">معرفی محصول</button>
+            <button wire:click="setActiveTab('tab2')"
+                    @class(['tab-btn', 'text-blue-500' => $activeTab === 'tab2', 'text-gray-500 dark:text-gray-300' => $activeTab !== 'tab2'])
+                    data-target="tab2">مشخصات</button>
+            <button wire:click="setActiveTab('tab3')"
+                    @class(['tab-btn', 'text-blue-500' => $activeTab === 'tab3', 'text-gray-500 dark:text-gray-300' => $activeTab !== 'tab3'])
+                    data-target="tab3">دیدگاه‌ها</button>
         </div>
-        <div class="tab-content tab1 block">
+        <div class="tab-content tab1 {{ $activeTab === 'tab1' ? 'block' : 'hidden' }}">
             <h2 class="font-DanaDemiBold border-b-2 border-blue-500 w-fit p-1 text-lg">معرفی</h2>
             <p class="mt-4 leading-8">
                 {!! $this->product->description !!}
@@ -425,7 +437,7 @@ class extends Component {
                 </a>
             </p>
         </div>
-        <div class="tab-content tab2 hidden w-full lg:w-[50%]">
+        <div class="tab-content tab2 {{ $activeTab === 'tab2' ? 'block' : 'hidden' }} w-full lg:w-[50%]">
             <h2 class="font-DanaDemiBold border-b-2 border-blue-500 w-fit p-1 text-lg">مشخصات کلی
             </h2>
             <div class="p-4 my-5 w-full mx-auto flex justify-center items-center gap-x-20">
@@ -441,7 +453,7 @@ class extends Component {
                 </ul>
             </div>
         </div>
-        <div class="tab-content tab3 hidden w-full">
+        <div class="tab-content tab3 {{ $activeTab === 'tab3' ? 'block' : 'hidden' }} w-full">
             <div class="flex items-center gap-x-2 mb-6">
                 <h2 class="font-DanaMedium text-2xl ">
                     دیدگاه ها
@@ -455,7 +467,7 @@ class extends Component {
                 <!-- SUBMIT COMMENT -->
                 <div class="lg:w-1/4 flex flex-col w-full ">
                     @if(session()->has('success'))
-                        <p class="text-sm text-white bg-green p-1">{{session('success')}}</p>
+                        <p class="text-sm text-green-500 bg-green p-1">{{session('success')}}</p>
                     @endif
 
                     <p class="text-gray-500 dark:text-white text-sm mb-4">این محصول را به دیگران پیشنهاد : </p>

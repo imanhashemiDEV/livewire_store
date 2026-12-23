@@ -53,3 +53,5 @@ Route::livewire('/discounts', 'admin::discounts.index')->name('admin.discounts.i
 
 Route::livewire('/orders', 'admin::orders.index')->name('admin.orders.index');
 Route::livewire('/order_details/{order}', 'admin::orders.details')->name('admin.orders.details');
+
+Route::livewire('/comments', 'admin::comments.index')->name('admin.comments.index');
