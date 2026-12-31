@@ -44,4 +44,44 @@ class OrderDetail extends Model
     {
         return $this->belongsTo(Guaranty::class);
     }
+
+
+    public function PaymentCalculation($order,$order_detail)
+    {
+       $commission = ((Commission::query()->first()->amount) ($order_detail->discount_price))/100  ?? 0;
+       $seller_wallet = Wallet::query()->where('seller_id',$order_detail->seller_id)->first();
+       $seller_transaction = WalletTransaction::query()
+           ->where('order_detail_id',$order_detail->id)
+           ->where('order_id',$order_detail->id)
+           ->where('product_variant_id',$order_detail->product_variant_id)
+           ->first();
+       if($seller_transaction->where('type',\App\Enums\WalletTransactionType::Withdrawal->value)->count()==0){
+           WalletTransaction::query()->create([
+               'wallet_id'=>$seller_wallet->id,
+               'product_variant_id'=>$order_detail->product_variant_id,
+               'amount'=>$order_detail->discount_price - $commission,
+               'type'=>\App\Enums\WalletTransactionType::Withdrawal->value,
+               'description'=>'واریز فروش محصول',
+               'order_id'=>$order->id,
+               'order_detail_id'=>$order_detail->id
+           ]);
+
+           $seller_wallet->increment('balance',$order_detail->discount_price - $commission);
+       }
+       if($seller_transaction->where('type',\App\Enums\WalletTransactionType::Deposit->value)->count()==0){
+           WalletTransaction::query()->create([
+               'wallet_id'=>$seller_wallet->id,
+               'product_variant_id'=>$order_detail->product_variant_id,
+               'amount'=>$order_detail->discount_price - $commission,
+               'type'=>\App\Enums\WalletTransactionType::Deposit->value,
+               'description'=>'برداشت مرجوعی محصول',
+               'order_id'=>$order->id,
+               'order_detail_id'=>$order_detail->id
+           ]);
+
+           $seller_wallet->increment('balance',$order_detail->discount_price - $commission);
+       }
+
+
+    }
 }
