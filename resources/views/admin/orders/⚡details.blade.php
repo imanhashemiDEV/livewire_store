@@ -17,19 +17,21 @@ class extends Component {
         $this->order_details = $this->order->orderDetails;
     }
 
-    public function changeStatus()
+    public function changeStatus($status)
     {
-        if($this->order->status == \App\Enums\OrderStatus::PROCESSING->value){
-            $this->order->update([
-                'status'=> \App\Enums\OrderStatus::COMPLETED->value
+        if($this->order_details->status == \App\Enums\OrderDetailsStatus::PENDING->value){
+            $this->order_details->update([
+                'status'=> \App\Enums\OrderDetailsStatus::COMPLETED->value
             ]);
-        }elseif($this->order->status == \App\Enums\OrderStatus::COMPLETED->value){
-            $this->order->update([
-                'status'=> \App\Enums\OrderStatus::REJECTED->value
+            Order::changeOrderStatus($this->order, $this->order_details,\App\Enums\OrderStatus::COMPLETED->value);
+        }elseif($this->order_details->status == \App\Enums\OrderDetailsStatus::COMPLETED->value){
+            $this->order_details->update([
+                'status'=> \App\Enums\OrderDetailsStatus::REJECTED->value
             ]);
-        }elseif($this->order->status == \App\Enums\OrderStatus::REJECTED->value){
-            $this->order->update([
-                'status'=> \App\Enums\OrderStatus::PROCESSING->value
+            Order::changeOrderStatus($this->order, $this->order_details,\App\Enums\OrderStatus::REJECTED->value);
+        }elseif($this->order_details->status == \App\Enums\OrderDetailsStatus::REJECTED->value){
+            $this->order_details->update([
+                'status'=> \App\Enums\OrderDetailsStatus::PENDING->value
             ]);
         }
     }
@@ -340,7 +342,7 @@ class extends Component {
                                                         </td>
                                                         <td data-tw-merge=""
                                                             class="px-5 border-b dark:border-darkmode-300 border-dashed py-4 rtl:text-left ltr:text-right dark:bg-darkmode-600">
-                                                            <div class="whitespace-nowrap font-medium">
+                                                            <div class="whitespace-nowrap font-medium" wire:click="changeStatus({{$detail->status}})">
                                                                 @if($detail->status == \App\Enums\OrderDetailsStatus::COMPLETED->value)
                                                                     <p>تکمیل سفارش</p>
                                                                 @elseif($detail->status == \App\Enums\OrderDetailsStatus::PENDING->value)

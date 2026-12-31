@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\Product;
 use Livewire\Attributes\Computed;
@@ -36,7 +37,18 @@ class extends Component {
     #[Computed]
     public function orders()
     {
-        return Order::query()->orderByDesc('created_at')->paginate(10);
+        $statusOrder = "CASE status"
+            . " WHEN '" . OrderStatus::PENDING->value . "' THEN 1"
+            . " WHEN '" . OrderStatus::PROCESSING->value . "' THEN 2"
+            . " WHEN '" . OrderStatus::COMPLETED->value . "' THEN 3"
+            . " WHEN '" . OrderStatus::FAILED->value . "' THEN 4"
+            . " WHEN '" . OrderStatus::REJECTED->value . "' THEN 5"
+            . " ELSE 6 END";
+
+        return Order::query()
+            ->orderByRaw($statusOrder)
+            ->orderByDesc('created_at')
+            ->paginate(10);
     }
 
 };
@@ -200,7 +212,7 @@ class extends Component {
                                                 <div class="flex items-center justify-center">
                                                     <i data-tw-merge="" data-lucide="database"
                                                        class="h-3.5 w-3.5 stroke-[1.7]"></i>
-                                                    <div  class="rtl:mr-1.5 ltr:ml-1.5 whitespace-nowrap cursor-pointer">
+                                                    <div class="rtl:mr-1.5 ltr:ml-1.5 whitespace-nowrap">
                                                         @if($order->status === \App\Enums\OrderStatus::FAILED->value)
                                                             <span class=" text-danger">ناتمام</span>
                                                         @elseif($order->status === \App\Enums\OrderStatus::PROCESSING->value)
@@ -213,9 +225,9 @@ class extends Component {
                                             </td>
                                             <td data-tw-merge=""
                                                 class="flex gap-x-2 px-5 border-b dark:border-darkmode-300 border-dashed py-4 dark:bg-darkmode-600">
-                                                <a href="{{route('admin.orders.details', $order->id)}}" >
+                                                <a href="{{route('admin.orders.details', $order->id)}}">
                                                     <x-tabler-list-details
-                                                    class="text-info h-6 w-6 cursor-pointer"/>
+                                                        class="text-info h-6 w-6 cursor-pointer"/>
                                                 </a>
                                             </td>
                                         </tr>

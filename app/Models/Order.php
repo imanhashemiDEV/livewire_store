@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\OrderDetailsStatus;
+use App\Enums\OrderStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -41,6 +43,23 @@ class Order extends Model
     public function orderDetails():HasMany
     {
         return $this->hasMany(OrderDetail::class);
+    }
+
+
+    public static function changeOrderStatus($order,$order_details, $status)
+    {
+        if ($status == OrderDetailsStatus::COMPLETED->value) {
+            if($order_details->where('status','!=',OrderDetailsStatus::COMPLETED->value)->count() == 0 ){
+                $order->update([
+                    'status' => OrderStatus::COMPLETED->value
+                ]);
+            }
+
+        } elseif ($status == OrderDetailsStatus::REJECTED->value) {
+            $order->update([
+                'status' => OrderStatus::REJECTED->value
+            ]);
+        }
     }
 }
 
