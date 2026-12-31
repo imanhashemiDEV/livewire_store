@@ -17,20 +17,21 @@ class extends Component {
         $this->order_details = $this->order->orderDetails;
     }
 
-    public function changeStatus($status)
+    public function changeStatus($id)
     {
-        if($this->order_details->status == \App\Enums\OrderDetailsStatus::PENDING->value){
-            $this->order_details->update([
+        $order_detail = OrderDetail::query()->find($id);
+        if($order_detail->status == \App\Enums\OrderDetailsStatus::PENDING->value){
+            $order_detail->update([
                 'status'=> \App\Enums\OrderDetailsStatus::COMPLETED->value
             ]);
             Order::changeOrderStatus($this->order, $this->order_details,\App\Enums\OrderStatus::COMPLETED->value);
-        }elseif($this->order_details->status == \App\Enums\OrderDetailsStatus::COMPLETED->value){
-            $this->order_details->update([
+        }elseif($order_detail->status == \App\Enums\OrderDetailsStatus::COMPLETED->value){
+            $order_detail->update([
                 'status'=> \App\Enums\OrderDetailsStatus::REJECTED->value
             ]);
             Order::changeOrderStatus($this->order, $this->order_details,\App\Enums\OrderStatus::REJECTED->value);
-        }elseif($this->order_details->status == \App\Enums\OrderDetailsStatus::REJECTED->value){
-            $this->order_details->update([
+        }elseif($order_detail->status == \App\Enums\OrderDetailsStatus::REJECTED->value){
+            $order_detail->update([
                 'status'=> \App\Enums\OrderDetailsStatus::PENDING->value
             ]);
         }
@@ -342,15 +343,13 @@ class extends Component {
                                                         </td>
                                                         <td data-tw-merge=""
                                                             class="px-5 border-b dark:border-darkmode-300 border-dashed py-4 rtl:text-left ltr:text-right dark:bg-darkmode-600">
-                                                            <div class="whitespace-nowrap font-medium" wire:click="changeStatus({{$detail->status}})">
+                                                            <div class="whitespace-nowrap font-medium" wire:click="changeStatus({{$detail->id}})">
                                                                 @if($detail->status == \App\Enums\OrderDetailsStatus::COMPLETED->value)
-                                                                    <p>تکمیل سفارش</p>
+                                                                    <p class="text-success">تکمیل سفارش</p>
                                                                 @elseif($detail->status == \App\Enums\OrderDetailsStatus::PENDING->value)
-                                                                     <p>سفارش در حال پردازش</p>
-                                                                @elseif($detail->status == \App\Enums\OrderDetailsStatus::FAILED->value)
-                                                                    <p>سفارش لغو شده</p>
-                                                                @elseif($detail->status == \App\Enums\OrderDetailsStatus::SEND_BY_SELLER->value)
-                                                                    <p>سفارش ارسال شده توسط فروشنده</p>
+                                                                     <p class="text-warning">سفارش در حال پردازش</p>
+                                                                @elseif($detail->status == \App\Enums\OrderDetailsStatus::REJECTED->value)
+                                                                    <p class="text-danger">مرجوع شده</p>
                                                                 @endif
                                                             </div>
                                                         </td>

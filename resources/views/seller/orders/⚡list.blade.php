@@ -48,10 +48,6 @@ class extends Component {
             $order->update([
                 'status' => OrderDetailsStatus::REJECTED->value
             ]);
-        } elseif ($order->status == OrderDetailsStatus::REJECTED->value) {
-            $order->update([
-                'status' => OrderDetailsStatus::PENDING->value
-            ]);
         }
     }
 
