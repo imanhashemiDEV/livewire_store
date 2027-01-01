@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('deposits', function (Blueprint $table) {
             $table->id();
             $table->foreignId('seller_id')->constrained('sellers')->cascadeOnDelete();
-            $table->decimal('amount', 10, 2);
+            $table->decimal('amount', 18, 2);
             $table->string('bank_account');
             $table->string('status')->default(\App\Enums\DepositStatus::Pending->value);
             $table->timestamp('processed_at')->nullable();

@@ -188,7 +188,7 @@ new class extends Component {
                 <span class="font-Dana text-sm">تومان</span>
             </p>
         </div>
-        <a href="#"
+        <a href="{{route('store.cart')}}"
            class="py-2 px-4 bg-blue-600 flex-center hover:bg-blue-700 transition-all rounded-lg text-gray-200">
             ثبت سفارش
         </a>

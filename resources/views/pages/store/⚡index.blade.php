@@ -39,12 +39,12 @@ class extends Component {
     <!-- BANNER -->
     <section
         class="mx-4 lg:container mt-10 lg:mt-20 flex flex-col lg:flex-row items-center gap-5 child:rounded-xl child:overflow-hidden">
-        <a href="shop.html" class="group">
+        <a href="#" class="group">
             <img src="{{url('store/images/banner/1.webp')}}"
                  class="group-hover:scale-105 transition-transform duration-300"
                  alt="">
         </a>
-        <a href="shop.html" class="group">
+        <a href="#" class="group">
             <img src="{{url('store/images/banner/2.webp')}}"
                  class="group-hover:scale-105 transition-transform duration-300"
                  alt="">

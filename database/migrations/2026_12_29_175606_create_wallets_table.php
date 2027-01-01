@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('wallets', function (Blueprint $table) {
             $table->id();
             $table->foreignId('seller_id')->constrained('sellers')->cascadeOnDelete();
-            $table->decimal('balance', 10, 2)->default(0.00);
+            $table->decimal('balance', 18, 2)->default(0.00);
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });

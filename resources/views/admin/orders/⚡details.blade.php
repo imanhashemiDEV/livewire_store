@@ -20,19 +20,21 @@ class extends Component {
     public function changeStatus($id)
     {
         $order_detail = OrderDetail::query()->find($id);
-        if($order_detail->status == \App\Enums\OrderDetailsStatus::PENDING->value){
+        if ($order_detail->status == \App\Enums\OrderDetailsStatus::PENDING->value) {
             $order_detail->update([
-                'status'=> \App\Enums\OrderDetailsStatus::COMPLETED->value
+                'status' => \App\Enums\OrderDetailsStatus::COMPLETED->value
             ]);
-            Order::changeOrderStatus($this->order, $this->order_details,\App\Enums\OrderStatus::COMPLETED->value);
-        }elseif($order_detail->status == \App\Enums\OrderDetailsStatus::COMPLETED->value){
+            Order::changeOrderStatus($this->order, $this->order_details, \App\Enums\OrderStatus::COMPLETED->value);
+
+        } elseif ($order_detail->status == \App\Enums\OrderDetailsStatus::COMPLETED->value) {
             $order_detail->update([
-                'status'=> \App\Enums\OrderDetailsStatus::REJECTED->value
+                'status' => \App\Enums\OrderDetailsStatus::REJECTED->value
             ]);
-            Order::changeOrderStatus($this->order, $this->order_details,\App\Enums\OrderStatus::REJECTED->value);
-        }elseif($order_detail->status == \App\Enums\OrderDetailsStatus::REJECTED->value){
+            Order::changeOrderStatus($this->order, $this->order_details, \App\Enums\OrderStatus::REJECTED->value);
+
+        } elseif ($order_detail->status == \App\Enums\OrderDetailsStatus::REJECTED->value) {
             $order_detail->update([
-                'status'=> \App\Enums\OrderDetailsStatus::PENDING->value
+                'status' => \App\Enums\OrderDetailsStatus::PENDING->value
             ]);
         }
     }
@@ -92,7 +94,8 @@ class extends Component {
                                                    class="rtl:ml-2.5 ltr:mr-2.5 h-4 w-4 stroke-[1.3] text-slate-500"></i>
                                                 <div
                                                     class="flex w-full flex-col flex-wrap gap-y-1 sm:flex-row sm:items-center">
-                                                    <div class="w-54 rtl:sm:ml-auto ltr:sm:mr-auto">نام تحویل گیرنده:</div>
+                                                    <div class="w-54 rtl:sm:ml-auto ltr:sm:mr-auto">نام تحویل گیرنده:
+                                                    </div>
                                                     <a class="underline decoration-primary/30 decoration-dotted underline-offset-[3px]"
                                                        href="">
                                                         {{$this->order->receiver_name}} {{ $this->order->receiver_family}}
@@ -252,7 +255,7 @@ class extends Component {
                                                         class="dark:border-darkmode-300 border-b-0 px-0 py-0 rtl:[&_div]:first:rounded-r-md ltr:[&_div]:first:rounded-l-md rtl:[&_div]:first:border-r ltr:[&_div]:first:border-l rtl:[&_div]:last:rounded-l-md ltr:[&_div]:last:rounded-r-md rtl:[&_div]:last:border-l ltr:[&_div]:last:border-r">
                                                         <div
                                                             class="border-y border-slate-200/80 bg-slate-50 px-5 py-4 font-medium text-slate-500">
-                                                             عکس - نام محصول
+                                                            عکس - نام محصول
                                                         </div>
                                                     </td>
                                                     <td data-tw-merge=""
@@ -266,7 +269,7 @@ class extends Component {
                                                         class="dark:border-darkmode-300 border-b-0 px-0 py-0 rtl:[&_div]:first:rounded-r-md ltr:[&_div]:first:rounded-l-md rtl:[&_div]:first:border-r ltr:[&_div]:first:border-l rtl:[&_div]:last:rounded-l-md ltr:[&_div]:last:rounded-r-md rtl:[&_div]:last:border-l ltr:[&_div]:last:border-r">
                                                         <div
                                                             class="border-y border-slate-200/80 bg-slate-50 px-5 py-4 rtl:text-left ltr:text-right font-medium text-slate-500">
-                                                           اصلی قیمت
+                                                            اصلی قیمت
                                                         </div>
                                                     </td>
                                                     <td data-tw-merge=""
@@ -300,7 +303,8 @@ class extends Component {
                                                             class="px-5 border-b dark:border-darkmode-300 border-dashed py-3.5 dark:bg-darkmode-600">
                                                             <div class="flex items-center">
                                                                 <div class="image-fit zoom-in h-11 w-11">
-                                                                    <img data-placement="top" title="{{$detail->product->title}}"
+                                                                    <img data-placement="top"
+                                                                         title="{{$detail->product->title}}"
                                                                          src="{{$detail->product->getMedia('products')->first()->getUrl()}}"
                                                                          alt=""
                                                                          class="tooltip cursor-pointer rounded-full shadow-[0px_0px_0px_2px_#fff,_1px_1px_5px_rgba(0,0,0,0.32)] dark:shadow-[0px_0px_0px_2px_#3f4865,_1px_1px_5px_rgba(0,0,0,0.32)]">
@@ -343,11 +347,12 @@ class extends Component {
                                                         </td>
                                                         <td data-tw-merge=""
                                                             class="px-5 border-b dark:border-darkmode-300 border-dashed py-4 rtl:text-left ltr:text-right dark:bg-darkmode-600">
-                                                            <div class="whitespace-nowrap font-medium" wire:click="changeStatus({{$detail->id}})">
+                                                            <div class="whitespace-nowrap font-medium"
+                                                                 wire:click="changeStatus({{$detail->id}})">
                                                                 @if($detail->status == \App\Enums\OrderDetailsStatus::COMPLETED->value)
                                                                     <p class="text-success">تکمیل سفارش</p>
                                                                 @elseif($detail->status == \App\Enums\OrderDetailsStatus::PENDING->value)
-                                                                     <p class="text-warning">سفارش در حال پردازش</p>
+                                                                    <p class="text-warning">سفارش در حال پردازش</p>
                                                                 @elseif($detail->status == \App\Enums\OrderDetailsStatus::REJECTED->value)
                                                                     <p class="text-danger">مرجوع شده</p>
                                                                 @endif
@@ -378,7 +383,8 @@ class extends Component {
                                                 <div class="flex items-center justify-end">
                                                     <div class="text-slate-500">تخفیف با کد:</div>
                                                     <div class="w-20 font-medium text-slate-600 sm:w-48">
-                                                        {{($this->order->total_price * \App\Models\Discount::query()->find($this->order->discount_id)->value)/100}} تومان
+                                                        {{($this->order->total_price * \App\Models\Discount::query()->find($this->order->discount_id)->value)/100}}
+                                                        تومان
                                                     </div>
                                                 </div>
                                             @endif
