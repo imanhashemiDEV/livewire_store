@@ -46,41 +46,78 @@ class OrderDetail extends Model
     }
 
 
-    public function PaymentCalculation($order,$order_detail)
+    public static function PaymentCalculation($order,$order_detail,$type)
     {
-       $commission = ((Commission::query()->first()->amount) ($order_detail->discount_price))/100  ?? 0;
+       $commission = ((Commission::query()->first()?->amount ?? 0) * ($order_detail->discount_price))/100 ;
        $seller_wallet = Wallet::query()->where('seller_id',$order_detail->seller_id)->first();
-       $seller_transaction = WalletTransaction::query()
-           ->where('order_detail_id',$order_detail->id)
-           ->where('order_id',$order_detail->id)
-           ->where('product_variant_id',$order_detail->product_variant_id)
-           ->first();
-       if($seller_transaction->where('type',\App\Enums\WalletTransactionType::Withdrawal->value)->count()==0){
-           WalletTransaction::query()->create([
-               'wallet_id'=>$seller_wallet->id,
-               'product_variant_id'=>$order_detail->product_variant_id,
-               'amount'=>$order_detail->discount_price - $commission,
-               'type'=>\App\Enums\WalletTransactionType::Withdrawal->value,
-               'description'=>'واریز فروش محصول',
-               'order_id'=>$order->id,
-               'order_detail_id'=>$order_detail->id
-           ]);
+       if($seller_wallet){
+           $seller_transaction = WalletTransaction::query()
+               ->where('wallet_id',$seller_wallet->id)
+               ->where('order_detail_id',$order_detail->id)
+               ->where('order_id',$order->id)
+               ->where('product_variant_id',$order_detail->product_variant_id)
+               ->first();
+           if($seller_transaction){
+               if( $type==\App\Enums\WalletTransactionType::Withdrawal->value && $seller_transaction->where('type',$type)->count()==0){
+                   WalletTransaction::query()->create([
+                       'wallet_id'=>$seller_wallet->id,
+                       'product_variant_id'=>$order_detail->product_variant_id,
+                       'amount'=>$order_detail->discount_price - $commission,
+                       'type'=>$type,
+                       'description'=>'واریز فروش محصول',
+                       'order_id'=>$order->id,
+                       'order_detail_id'=>$order_detail->id
+                   ]);
 
-           $seller_wallet->increment('balance',$order_detail->discount_price - $commission);
-       }
-       if($seller_transaction->where('type',\App\Enums\WalletTransactionType::Deposit->value)->count()==0){
-           WalletTransaction::query()->create([
-               'wallet_id'=>$seller_wallet->id,
-               'product_variant_id'=>$order_detail->product_variant_id,
-               'amount'=>$order_detail->discount_price - $commission,
-               'type'=>\App\Enums\WalletTransactionType::Deposit->value,
-               'description'=>'برداشت مرجوعی محصول',
-               'order_id'=>$order->id,
-               'order_detail_id'=>$order_detail->id
-           ]);
+                   $seller_wallet->increment('balance',$order_detail->discount_price - $commission);
+               }
+               if($type==\App\Enums\WalletTransactionType::Deposit->value && $seller_transaction->where('type',$type)->count()==0){
+                   WalletTransaction::query()->create([
+                       'wallet_id'=>$seller_wallet->id,
+                       'product_variant_id'=>$order_detail->product_variant_id,
+                       'amount'=>$order_detail->discount_price - $commission,
+                       'type'=>$type,
+                       'description'=>'برداشت مرجوعی محصول',
+                       'order_id'=>$order->id,
+                       'order_detail_id'=>$order_detail->id
+                   ]);
 
-           $seller_wallet->increment('balance',$order_detail->discount_price - $commission);
+                   $seller_wallet->increment('balance',$order_detail->discount_price - $commission);
+               }
+           }else{
+               if($type==\App\Enums\WalletTransactionType::Withdrawal->value){
+                   WalletTransaction::query()->create([
+                       'wallet_id'=>$seller_wallet->id,
+                       'product_variant_id'=>$order_detail->product_variant_id,
+                       'amount'=>$order_detail->discount_price - $commission,
+                       'type'=>$type,
+                       'description'=>'واریز فروش محصول',
+                       'order_id'=>$order->id,
+                       'order_detail_id'=>$order_detail->id
+                   ]);
+
+                   $seller_wallet->decrement('balance',$order_detail->discount_price - $commission);
+               }
+               if($type==\App\Enums\WalletTransactionType::Deposit->value){
+                   WalletTransaction::query()->create([
+                       'wallet_id'=>$seller_wallet->id,
+                       'product_variant_id'=>$order_detail->product_variant_id,
+                       'amount'=>$order_detail->discount_price - $commission,
+                       'type'=>$type,
+                       'description'=>'برداشت مرجوعی محصول',
+                       'order_id'=>$order->id,
+                       'order_detail_id'=>$order_detail->id
+                   ]);
+
+                   $seller_wallet->decrement('balance',$order_detail->discount_price - $commission);
+               }
+           }
+
        }
+       else{
+          dd('error');
+       }
+
 
 
     }

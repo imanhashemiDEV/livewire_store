@@ -25,13 +25,13 @@ class extends Component {
                 'status' => \App\Enums\OrderDetailsStatus::COMPLETED->value
             ]);
             Order::changeOrderStatus($this->order, $this->order_details, \App\Enums\OrderStatus::COMPLETED->value);
-
+            OrderDetail::PaymentCalculation($this->order,$order_detail,\App\Enums\WalletTransactionType::Withdrawal->value );
         } elseif ($order_detail->status == \App\Enums\OrderDetailsStatus::COMPLETED->value) {
             $order_detail->update([
                 'status' => \App\Enums\OrderDetailsStatus::REJECTED->value
             ]);
             Order::changeOrderStatus($this->order, $this->order_details, \App\Enums\OrderStatus::REJECTED->value);
-
+            OrderDetail::PaymentCalculation($this->order,$order_detail,\App\Enums\WalletTransactionType::Deposit->value );
         } elseif ($order_detail->status == \App\Enums\OrderDetailsStatus::REJECTED->value) {
             $order_detail->update([
                 'status' => \App\Enums\OrderDetailsStatus::PENDING->value
